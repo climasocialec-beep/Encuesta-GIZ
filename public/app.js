@@ -153,6 +153,13 @@ async function bootstrap() {
   }
 }
 
+function applySidebarState(collapsed) {
+  const shell = document.getElementById('app-shell');
+  const btn = document.getElementById('btn-toggle-sidebar');
+  if (shell) shell.classList.toggle('sidebar-collapsed', collapsed);
+  if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+}
+
 function enterApp() {
   document.getElementById('login-screen').hidden = true;
   document.getElementById('app-shell').hidden = false;
@@ -166,6 +173,10 @@ function enterApp() {
   document.querySelectorAll('[data-supervisor-only="true"]').forEach((el) => {
     el.hidden = !isSup;
   });
+
+  const savedSidebar = localStorage.getItem('cs_sidebar_collapsed');
+  const shouldCollapse = savedSidebar !== null ? savedSidebar === '1' : !isSup;
+  applySidebarState(shouldCollapse);
 
   switchView(isSup ? 'dashboard' : 'cati');
   clearInterval(state.dashRefreshInterval);
@@ -211,50 +222,6 @@ function switchView(view) {
 // ============================================================
 // DASHBOARD EDITORIAL + GRÁFICOS SVG
 // ============================================================
-function renderDonutChart(breakdown, total) {
-  const wrap = document.getElementById('dash-donut-wrap');
-  const segments = [
-    { label: 'Efectivas', value: breakdown.effective || 0, color: '#0f8a65' },
-    { label: 'En seguimiento', value: (breakdown.rescheduled || 0) + (breakdown.noAnswer || 0) + (breakdown.unreachable || 0), color: '#f0a200' },
-    { label: 'Sin llamar', value: breakdown.uncalled || 0, color: '#3b6d7f' },
-    { label: 'Cerrados no efect.', value: (breakdown.refused || 0) + (breakdown.wrong || 0) + (breakdown.discarded || 0), color: '#c23b49' },
-  ];
-  const r = 64;
-  const c = 2 * Math.PI * r;
-  let offset = 0;
-
-  const circles = segments
-    .filter((s) => s.value > 0 && total > 0)
-    .map((s) => {
-      const len = (s.value / total) * c;
-      const svgEl = `<circle cx="85" cy="85" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 85 85)" />`;
-      offset += len;
-      return svgEl;
-    })
-    .join('');
-
-  wrap.innerHTML = `
-    <svg viewBox="0 0 170 170" class="donut-svg">
-      <circle cx="85" cy="85" r="${r}" fill="none" stroke="#e5ded0" stroke-width="18" />
-      ${circles}
-      <text x="85" y="81" text-anchor="middle" font-size="24" font-weight="700" fill="#3e0f49">${total}</text>
-      <text x="85" y="100" text-anchor="middle" font-size="11" fill="#574963">contactos</text>
-    </svg>
-    <div class="donut-legend">
-      ${segments
-        .map((s) => {
-          const pct = total > 0 ? ((s.value / total) * 100).toFixed(1) : '0.0';
-          return `
-          <div class="donut-legend-row">
-            <span class="legend-item"><span class="legend-dot" style="background:${s.color}"></span>${s.label}</span>
-            <strong class="mono">${s.value} <span class="muted">(${pct}%)</span></strong>
-          </div>`;
-        })
-        .join('')}
-    </div>
-  `;
-}
-
 function renderQuotasTable(q) {
   if (!q) return;
   const picker = document.getElementById('quota-date-picker');
@@ -671,7 +638,7 @@ function renderCati() {
 
   document.getElementById('cati-edit-canton').value = c.canton || '';
   document.getElementById('cati-edit-barrio').value = c.barrio || '';
-  document.getElementById('cati-course').textContent = `Curso/Taller de referencia: ${c.curso || 'No especificado'}`;
+  document.getElementById('cati-course').textContent = c.curso || 'No especificado';
 
   document.getElementById('cati-script-greeting').textContent = c.script.greeting;
   document.getElementById('cati-script-intro').textContent = c.script.intro;
@@ -976,6 +943,16 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
 });
 
 document.getElementById('btn-refresh').addEventListener('click', () => switchView(state.currentView));
+
+const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+if (btnToggleSidebar) {
+  btnToggleSidebar.addEventListener('click', () => {
+    const shell = document.getElementById('app-shell');
+    const nextCollapsed = !shell.classList.contains('sidebar-collapsed');
+    applySidebarState(nextCollapsed);
+    localStorage.setItem('cs_sidebar_collapsed', nextCollapsed ? '1' : '0');
+  });
+}
 
 document.querySelectorAll('[data-dash-panel]').forEach((btn) => {
   btn.addEventListener('click', () => {

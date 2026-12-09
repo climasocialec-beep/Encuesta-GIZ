@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=10" />
+    <link rel="stylesheet" href="/styles.css?v=11" />
   </head>
   <body>
     <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
@@ -99,10 +99,6 @@
         </div>
 
         <div class="sidebar-bottom">
-          <div class="sidebar-giz-badge">
-            <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" />
-          </div>
-
           <div class="sidebar-user">
             <div class="avatar" id="user-avatar">CS</div>
             <div class="user-meta">
@@ -116,7 +112,11 @@
 
       <main class="main-area">
         <header class="topbar">
-          <div>
+          <div class="topbar-left">
+            <button id="btn-toggle-sidebar" type="button" class="btn-sidebar-toggle" title="Mostrar u ocultar menú" aria-label="Mostrar u ocultar menú">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+              <span>Menú</span>
+            </button>
             <h2 id="view-title">Resumen</h2>
           </div>
           <div class="topbar-actions">
@@ -276,65 +276,79 @@
             Inicia tu jornada para habilitar el siguiente contacto o selecciona uno de la lista inferior.
           </div>
 
-          <div id="cati-workspace" class="cati-grid" hidden>
-            <div class="cati-main">
-              <div class="card contact-hero">
-                <div class="contact-hero-top">
+          <div id="cati-workspace" class="cati-grid-3" hidden>
+            <!-- COLUMNA IZQUIERDA: TARJETA DE CONTACTO TIPO TABLITA -->
+            <div class="cati-col-contact">
+              <div class="card contact-table-card">
+                <div class="contact-card-head">
                   <div style="min-width:0;">
                     <div class="meta-inline" id="cati-badges"></div>
                     <h2 id="cati-name">-</h2>
-                    <p class="contact-terr" id="cati-terr">-</p>
-                    <div class="course-line-compact" id="cati-course">-</div>
                   </div>
-                  <div class="hero-kobo-actions">
-                    <div class="timer-box">
-                      <span class="timer-label">TIEMPO</span>
-                      <strong class="mono" id="cati-timer">00:00</strong>
-                    </div>
-                    <div class="kobo-top-cta">
-                      <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-teal btn-sm">Abrir Encuesta Kobo</a>
-                      <small id="cati-kobo-status" class="muted">Formulario KoboToolbox</small>
-                    </div>
+                  <div class="timer-pill">
+                    <span class="timer-label">TIEMPO</span>
+                    <strong class="mono" id="cati-timer">00:00</strong>
                   </div>
                 </div>
 
                 <div id="cati-alerts" class="alerts-stack"></div>
 
-                <div class="contact-action-strip">
-                  <div class="phone-group">
-                    <strong class="mono phone-big" id="cati-phone">-</strong>
-                    <span id="cati-phone-alt" class="muted mono" style="font-size:12px;"></span>
-                  </div>
-                  <div class="phone-buttons">
-                    <button id="btn-copy-phone" class="btn btn-outline btn-xs">Copiar</button>
-                    <a id="btn-tel-link" href="#" class="btn btn-outline btn-xs">Llamar</a>
-                    <a id="btn-wa-invite" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-xs">WA Invitación</a>
-                    <a id="btn-wa-noanswer" href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">WA No contestó</a>
-                  </div>
-                </div>
+                <table class="contact-kv-table">
+                  <tbody>
+                    <tr>
+                      <th>Teléfono</th>
+                      <td>
+                        <div class="kv-phone-row">
+                          <strong class="mono phone-big" id="cati-phone">-</strong>
+                          <span id="cati-phone-alt" class="muted mono"></span>
+                        </div>
+                        <div class="phone-buttons">
+                          <button id="btn-copy-phone" type="button" class="btn btn-outline btn-xs">Copiar</button>
+                          <a id="btn-tel-link" href="#" class="btn btn-outline btn-xs">Llamar</a>
+                          <a id="btn-wa-invite" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-xs">WA Invit.</a>
+                          <a id="btn-wa-noanswer" href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">WA No cont.</a>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Territorio</th>
+                      <td><span id="cati-terr">-</span></td>
+                    </tr>
+                    <tr>
+                      <th>Ajustar</th>
+                      <td>
+                        <div class="terr-inline-edit">
+                          <input id="cati-edit-canton" type="text" class="input-xs" placeholder="Cantón" />
+                          <input id="cati-edit-barrio" type="text" class="input-xs" placeholder="Barrio / Comunidad" />
+                          <button id="btn-save-terr" type="button" class="btn btn-outline btn-xs">Guardar</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Referencia</th>
+                      <td><span id="cati-course" class="kv-muted">-</span></td>
+                    </tr>
+                    <tr>
+                      <th>Encuesta</th>
+                      <td>
+                        <div class="kv-kobo-row">
+                          <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-teal btn-xs">Abrir Encuesta Kobo</a>
+                          <small id="cati-kobo-status" class="muted">Formulario KoboToolbox</small>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
 
-                <div class="terr-inline-strip">
-                  <input id="cati-edit-canton" type="text" class="input-xs" placeholder="Cantón" />
-                  <input id="cati-edit-barrio" type="text" class="input-xs" placeholder="Barrio / Comunidad" />
-                  <button id="btn-save-terr" class="btn btn-outline btn-xs">Guardar territorio</button>
+                <div class="history-inline" id="cati-history-card">
+                  <h4>Historial previo</h4>
+                  <div id="cati-contact-history" class="mini-history"></div>
                 </div>
-
-                <details class="script-box">
-                  <summary class="script-header">
-                    <strong>Guion ProCohesión · Kobo DRaxxA3E (~7 min)</strong>
-                    <span class="muted">Ver guion completo</span>
-                  </summary>
-                  <div class="script-body">
-                    <div class="script-step"><span>1</span><p id="cati-script-greeting"></p></div>
-                    <div class="script-step"><span>2</span><p id="cati-script-intro"></p></div>
-                    <div class="script-step"><span>3</span><p id="cati-script-icebreaker"></p></div>
-                    <p class="muted" id="cati-script-closing"></p>
-                  </div>
-                </details>
               </div>
             </div>
 
-            <div class="cati-side">
+            <!-- COLUMNA CENTRAL: RESULTADO Y BOTONES -->
+            <div class="cati-col-outcome">
               <div class="card outcome-panel">
                 <h3>Resultado de la llamada</h3>
                 <div class="outcome-grid" id="outcome-buttons">
@@ -356,7 +370,7 @@
                 </div>
 
                 <div class="field" style="margin-top:10px;">
-                  <textarea id="cati-notes" rows="2" placeholder="Observaciones breves de la llamada..."></textarea>
+                  <textarea id="cati-notes" rows="3" placeholder="Observaciones breves de la llamada..."></textarea>
                 </div>
 
                 <div class="outcome-actions">
@@ -364,10 +378,21 @@
                   <button id="btn-release-contact" class="btn btn-outline btn-sm">Liberar</button>
                 </div>
               </div>
+            </div>
 
-              <div class="card history-compact" id="cati-history-card">
-                <h4>Historial previo</h4>
-                <div id="cati-contact-history" class="mini-history"></div>
+            <!-- COLUMNA DERECHA: GUION SIEMPRE VISIBLE -->
+            <div class="cati-col-script">
+              <div class="card script-panel">
+                <div class="script-panel-head">
+                  <h3>Guion de llamada</h3>
+                  <span class="muted">~7 min · Kobo</span>
+                </div>
+                <div class="script-body">
+                  <div class="script-step"><span>1</span><p id="cati-script-greeting"></p></div>
+                  <div class="script-step"><span>2</span><p id="cati-script-intro"></p></div>
+                  <div class="script-step"><span>3</span><p id="cati-script-icebreaker"></p></div>
+                  <p class="script-closing" id="cati-script-closing"></p>
+                </div>
               </div>
             </div>
           </div>
