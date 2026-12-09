@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=7" />
+    <link rel="stylesheet" href="/styles.css?v=8" />
   </head>
   <body>
     <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
@@ -257,7 +257,7 @@
               <span class="status-dot" id="shift-dot"></span>
               <div>
                 <strong id="shift-label">Jornada no iniciada</strong>
-                <small id="shift-sub">Inicia tu jornada para comenzar</small>
+                <small id="shift-sub" hidden>Inicia tu jornada para comenzar</small>
               </div>
             </div>
             <div class="shift-quota-box">
@@ -275,8 +275,8 @@
               <select id="cati-filter-canton" class="input-sm">
                 <option value="">Todos los cantones</option>
               </select>
-              <button id="btn-shift-toggle" class="btn btn-primary">Iniciar jornada</button>
-              <button id="btn-next-contact" class="btn btn-teal" hidden>Siguiente contacto</button>
+              <button id="btn-shift-toggle" class="btn btn-primary btn-sm">Iniciar jornada</button>
+              <button id="btn-next-contact" class="btn btn-teal btn-sm" hidden>Siguiente contacto</button>
             </div>
           </div>
 
@@ -289,68 +289,57 @@
             <div class="cati-main">
               <div class="card contact-hero">
                 <div class="contact-hero-top">
-                  <div>
+                  <div style="min-width:0;">
                     <div class="meta-inline" id="cati-badges"></div>
                     <h2 id="cati-name">-</h2>
                     <p class="contact-terr" id="cati-terr">-</p>
+                    <div class="course-line-compact" id="cati-course">-</div>
                   </div>
-                  <div class="timer-box">
-                    <span class="timer-label">TIEMPO EN FICHA</span>
-                    <strong class="mono" id="cati-timer">00:00</strong>
+                  <div class="hero-kobo-actions">
+                    <div class="timer-box">
+                      <span class="timer-label">TIEMPO</span>
+                      <strong class="mono" id="cati-timer">00:00</strong>
+                    </div>
+                    <div class="kobo-top-cta">
+                      <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-teal btn-sm">Abrir Encuesta Kobo</a>
+                      <small id="cati-kobo-status" class="muted">Formulario KoboToolbox</small>
+                    </div>
                   </div>
                 </div>
 
                 <div id="cati-alerts" class="alerts-stack"></div>
 
-                <div class="contact-meta-grid">
-                  <div class="meta-box">
-                    <span class="meta-label">Teléfono</span>
-                    <div class="phone-row">
-                      <strong class="mono phone-big" id="cati-phone">-</strong>
-                      <button id="btn-copy-phone" class="btn btn-outline btn-xs">Copiar</button>
-                      <a id="btn-tel-link" href="#" class="btn btn-outline btn-xs">Llamar</a>
-                    </div>
-                    <div id="cati-phone-alt" class="muted mono" style="margin-top:6px;font-size:12px;"></div>
+                <div class="contact-action-strip">
+                  <div class="phone-group">
+                    <strong class="mono phone-big" id="cati-phone">-</strong>
+                    <span id="cati-phone-alt" class="muted mono" style="font-size:12px;"></span>
                   </div>
-
-                  <div class="meta-box">
-                    <span class="meta-label">WhatsApp</span>
-                    <div class="wa-row">
-                      <a id="btn-wa-invite" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-xs">Invitación</a>
-                      <a id="btn-wa-noanswer" href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">No contestó</a>
-                    </div>
-                  </div>
-
-                  <div class="meta-box">
-                    <span class="meta-label">Confirmar territorio</span>
-                    <div class="inline-edit">
-                      <input id="cati-edit-canton" type="text" class="input-xs" placeholder="Cantón" />
-                      <input id="cati-edit-barrio" type="text" class="input-xs" placeholder="Barrio / Comunidad" />
-                      <button id="btn-save-terr" class="btn btn-outline btn-xs">Guardar territorio</button>
-                    </div>
+                  <div class="phone-buttons">
+                    <button id="btn-copy-phone" class="btn btn-outline btn-xs">Copiar</button>
+                    <a id="btn-tel-link" href="#" class="btn btn-outline btn-xs">Llamar</a>
+                    <a id="btn-wa-invite" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-xs">WA Invitación</a>
+                    <a id="btn-wa-noanswer" href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">WA No contestó</a>
                   </div>
                 </div>
 
-                <div class="course-line" id="cati-course">-</div>
-
-                <div class="script-box">
-                  <div class="script-header">
-                    <strong>Guion ProCohesión · Kobo DRaxxA3E</strong>
-                    <span>~7 min · Confidencial</span>
-                  </div>
-                  <div class="script-step"><span>1</span><p id="cati-script-greeting"></p></div>
-                  <div class="script-step"><span>2</span><p id="cati-script-intro"></p></div>
-                  <div class="script-step"><span>3</span><p id="cati-script-icebreaker"></p></div>
-                  <p class="muted" id="cati-script-closing"></p>
+                <div class="terr-inline-strip">
+                  <input id="cati-edit-canton" type="text" class="input-xs" placeholder="Cantón" />
+                  <input id="cati-edit-barrio" type="text" class="input-xs" placeholder="Barrio / Comunidad" />
+                  <button id="btn-save-terr" class="btn btn-outline btn-xs">Guardar territorio</button>
                 </div>
 
-                <div class="kobo-launch-bar">
-                  <div>
-                    <strong>Encuesta KoboToolbox</strong>
-                    <small id="cati-kobo-status">Formulario KoboToolbox</small>
+                <details class="script-box">
+                  <summary class="script-header">
+                    <strong>Guion ProCohesión · Kobo DRaxxA3E (~7 min)</strong>
+                    <span class="muted">Ver guion completo</span>
+                  </summary>
+                  <div class="script-body">
+                    <div class="script-step"><span>1</span><p id="cati-script-greeting"></p></div>
+                    <div class="script-step"><span>2</span><p id="cati-script-intro"></p></div>
+                    <div class="script-step"><span>3</span><p id="cati-script-icebreaker"></p></div>
+                    <p class="muted" id="cati-script-closing"></p>
                   </div>
-                  <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-kobo">Abrir Encuesta Kobo</a>
-                </div>
+                </details>
               </div>
             </div>
 
@@ -367,7 +356,6 @@
                 </div>
 
                 <div id="reschedule-box" class="reschedule-box" hidden>
-                  <label>Fecha y hora de reprogramación</label>
                   <div class="quick-resched">
                     <button type="button" class="btn btn-outline btn-xs" data-resched="1h">+1 hora</button>
                     <button type="button" class="btn btn-outline btn-xs" data-resched="today16">Hoy 16:00</button>
@@ -376,19 +364,18 @@
                   <input id="cati-resched-input" type="datetime-local" class="input-sm w-full" />
                 </div>
 
-                <div class="field" style="margin-top:12px;">
-                  <label for="cati-notes">Observaciones</label>
-                  <textarea id="cati-notes" rows="3" placeholder="Notas breves de la llamada..."></textarea>
+                <div class="field" style="margin-top:10px;">
+                  <textarea id="cati-notes" rows="2" placeholder="Observaciones breves de la llamada..."></textarea>
                 </div>
 
                 <div class="outcome-actions">
-                  <button id="btn-save-call" class="btn btn-primary w-full" disabled>Guardar y siguiente contacto</button>
-                  <button id="btn-release-contact" class="btn btn-ghost-sm w-full">Liberar sin guardar</button>
+                  <button id="btn-save-call" class="btn btn-primary btn-sm">Guardar y siguiente</button>
+                  <button id="btn-release-contact" class="btn btn-outline btn-sm">Liberar</button>
                 </div>
               </div>
 
-              <div class="card" id="cati-history-card">
-                <h4>Historial de este contacto</h4>
+              <div class="card history-compact" id="cati-history-card">
+                <h4>Historial previo</h4>
                 <div id="cati-contact-history" class="mini-history"></div>
               </div>
             </div>
