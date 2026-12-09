@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=5" />
+    <link rel="stylesheet" href="/styles.css?v=6" />
   </head>
   <body>
     <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
@@ -21,9 +21,9 @@
           </div>
 
           <div class="showcase-body">
-            <span class="showcase-eyebrow">PROCOHESIÓN · OBJETIVO ESPECÍFICO 2</span>
-            <h1>Estudio de Cohesión Social en Territorio</h1>
-            <p>Operación telefónica coordinada en 4 provincias priorizadas, con control de calidad en tiempo real e integración directa con KoboToolbox.</p>
+            <span class="showcase-eyebrow">PROCOHESIÓN · OE2</span>
+            <h1>Encuesta de Cohesión Social</h1>
+            <p>Manabí, Esmeraldas, Carchi e Imbabura</p>
 
             <div id="login-live-provinces" class="showcase-provinces">
               <div class="prov-stat-card"><span>Cargando base...</span><strong>—</strong></div>
@@ -34,24 +34,22 @@
             <div class="giz-frame">
               <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" />
             </div>
-            <span class="showcase-footnote">Base consolidada Fase 1 + Fase 2</span>
           </div>
         </aside>
 
         <section class="login-panel">
           <div class="login-panel-inner">
             <div class="panel-heading">
-              <h2>Ingreso a la Estación</h2>
-              <p>Selecciona tu perfil de operador para comenzar la jornada, o accede con clave si eres supervisor.</p>
+              <h2>Ingreso</h2>
             </div>
 
             <div class="login-section">
-              <div class="section-caption">Operadores de Campo Telefónico (1 clic, sin clave)</div>
+              <div class="section-caption">Operadores</div>
               <div id="login-operators-grid" class="operators-entry-grid"></div>
             </div>
 
             <div class="login-divider">
-              <span>Dirección y Supervisión</span>
+              <span>Supervisión</span>
             </div>
 
             <details class="supervisor-details" id="supervisor-details">
@@ -66,10 +64,6 @@
             </details>
 
             <div id="login-error" class="form-error" hidden></div>
-
-            <div class="panel-footer">
-              <span>Persistencia SQLite WAL · Cero pérdida de datos</span>
-            </div>
           </div>
         </section>
       </div>
@@ -134,8 +128,7 @@
       <main class="main-area">
         <header class="topbar">
           <div>
-            <h2 id="view-title">Resumen y Monitor</h2>
-            <p id="view-subtitle">Panel de control territorial y seguimiento operativo</p>
+            <h2 id="view-title">Resumen</h2>
           </div>
           <div class="topbar-actions">
             <span class="kobo-meta" id="topbar-kobo-chip">Kobo · DRaxxA3E</span>
@@ -152,11 +145,10 @@
           <div class="card campaign-hero" id="dash-campaign-hero">
             <div class="campaign-hero-top">
               <div>
-                <span class="section-kicker">EJECUCIÓN DE CAMPO · PROCOHESIÓN OE2</span>
-                <h3>Progreso Consolidado de Encuestas</h3>
+                <h3>Avance general</h3>
               </div>
               <div class="hero-goal-box">
-                <span class="muted">Meta total OE2</span>
+                <span class="muted">Meta OE2</span>
                 <strong class="mono" id="hero-goal-text">0 / 2,500</strong>
               </div>
             </div>
@@ -181,7 +173,6 @@
             <div class="card">
               <div class="card-header">
                 <h3>Avance por Provincia</h3>
-                <span class="muted">Haz clic en una provincia para filtrar sus contactos</span>
               </div>
               <div id="dash-province-bars" class="prov-bars-list"></div>
             </div>
@@ -189,7 +180,6 @@
             <div class="card">
               <div class="card-header">
                 <h3>Distribución de la Base</h3>
-                <span class="muted">Estado actual de 437 contactos</span>
               </div>
               <div id="dash-donut-wrap" class="donut-wrap"></div>
             </div>
@@ -199,8 +189,7 @@
           <div class="grid-2col">
             <div class="card">
               <div class="card-header">
-                <h3>Matriz Territorial (Provincia → Cantón)</h3>
-                <span class="muted">Desglose por cantón</span>
+                <h3>Matriz Territorial</h3>
               </div>
               <div class="table-wrap">
                 <table class="data-table" id="dash-territory-table">
@@ -241,7 +230,7 @@
               <span class="status-dot" id="shift-dot"></span>
               <div>
                 <strong id="shift-label">Jornada no iniciada</strong>
-                <small id="shift-sub">Inicia tu jornada para tomar contactos de la cola sin colisiones</small>
+                <small id="shift-sub">Inicia tu jornada para comenzar</small>
               </div>
             </div>
             <div class="shift-today-stats" id="cati-today-stats">Hoy: 0 llamadas · 0 efectivas</div>
@@ -257,13 +246,13 @@
                 <option value="">Todos los cantones</option>
               </select>
               <button id="btn-shift-toggle" class="btn btn-primary">Iniciar jornada</button>
-              <button id="btn-next-contact" class="btn btn-teal" hidden>Tomar siguiente contacto</button>
+              <button id="btn-next-contact" class="btn btn-teal" hidden>Siguiente contacto</button>
             </div>
           </div>
 
           <div id="cati-empty" class="card empty-state">
-            <h3>Estación lista para operar</h3>
-            <p>Inicia tu jornada y presiona <strong>Tomar siguiente contacto</strong>. El contacto queda asignado exclusivamente a tu sesión por 15 minutos, o elige uno directamente desde las bandejas inferiores.</p>
+            <h3>Sin contacto activo</h3>
+            <p>Presiona <strong>Siguiente contacto</strong> o elige uno en las bandejas de abajo.</p>
           </div>
 
           <div id="cati-workspace" class="cati-grid" hidden>
@@ -327,8 +316,8 @@
 
                 <div class="kobo-launch-bar">
                   <div>
-                    <strong>Encuesta en vivo · KoboToolbox</strong>
-                    <small id="cati-kobo-status">Se pre-llena Código de Encuestador, Provincia, Cantón y Barrio.</small>
+                    <strong>Encuesta KoboToolbox</strong>
+                    <small id="cati-kobo-status">Formulario KoboToolbox</small>
                   </div>
                   <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-kobo">Abrir Encuesta Kobo</a>
                 </div>
@@ -494,8 +483,7 @@
           <div class="grid-2col">
             <div class="card">
               <h3>Equipo de Operadores y Supervisión</h3>
-              <p class="muted" style="margin-bottom:14px;">Los operadores ingresan sin contraseña. Solo la supervisión requiere clave.</p>
-              <div id="admin-team-list" class="team-list"></div>
+              <div id="admin-team-list" class="team-list" style="margin-top:12px;"></div>
             </div>
 
             <div class="card">
@@ -533,14 +521,14 @@
               </form>
               <hr class="sep" />
               <div class="backup-row">
-                <a href="/api/backup/sqlite" class="btn btn-outline btn-sm">Descargar SQLite (.sqlite)</a>
-                <a href="/api/backup/json" class="btn btn-outline btn-sm">Descargar Snapshot JSON</a>
+                <a href="/api/backup/sqlite" class="btn btn-outline btn-sm">Respaldo base (.sqlite)</a>
+                <a href="/api/backup/json" class="btn btn-outline btn-sm">Respaldo (.json)</a>
               </div>
             </div>
 
             <div class="card">
               <h3>Importar nuevo lote (.xlsx)</h3>
-              <p class="muted" style="margin-bottom:12px;">Deduplica automáticamente contra la base actual en SQLite y conserva el historial.</p>
+              <p class="muted" style="margin-bottom:12px;">Sube un .xlsx para agregar nuevos contactos.</p>
               <form id="import-form" class="upload-row">
                 <input id="import-file" type="file" accept=".xlsx" required />
                 <button type="submit" class="btn btn-teal btn-sm">Importar lote</button>
@@ -550,7 +538,7 @@
 
             <div class="card">
               <h3>Conciliar exportación de Kobo (.xlsx)</h3>
-              <p class="muted" style="margin-bottom:12px;">Cruza encuestas válidas descargadas de Kobo contra efectivas del Call Center.</p>
+              <p class="muted" style="margin-bottom:12px;">Sube el .xlsx exportado de Kobo.</p>
               <form id="reconcile-form" class="upload-row">
                 <input id="reconcile-file" type="file" accept=".xlsx" required />
                 <button type="submit" class="btn btn-primary btn-sm">Cruzar con Kobo</button>
@@ -562,6 +550,6 @@
       </main>
     </div>
 
-    <script src="/app.js?v=5"></script>
+    <script src="/app.js?v=6"></script>
   </body>
 </html>

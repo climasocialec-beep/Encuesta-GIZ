@@ -195,15 +195,13 @@ function switchView(view) {
   });
 
   const titles = {
-    dashboard: ['Resumen y Monitor', 'Control territorial, analítica y seguimiento en tiempo real'],
-    cati: ['Mi jornada', 'Cola inteligente, guion ProCohesión y encuesta Kobo pre-llenada'],
-    contacts: ['Base de Contactos', 'Búsqueda y filtros sobre los 437 registros únicos'],
-    history: ['Historial de Llamadas', 'Registro cronológico completo guardado en SQLite'],
-    admin: ['Gestión y Kobo', 'Equipo, parámetros de campaña, importación y conciliación Kobo'],
+    dashboard: 'Resumen',
+    cati: 'Mi jornada',
+    contacts: 'Contactos',
+    history: 'Historial',
+    admin: 'Gestión y Kobo',
   };
-  const [t, sub] = titles[view] || ['Panel', ''];
-  document.getElementById('view-title').textContent = t;
-  document.getElementById('view-subtitle').textContent = sub;
+  document.getElementById('view-title').textContent = titles[view] || 'Panel';
 
   if (view === 'dashboard') loadDashboard();
   if (view === 'cati') {
@@ -563,7 +561,7 @@ function renderCati() {
   } else {
     dot.classList.remove('active');
     lbl.textContent = 'Jornada no iniciada';
-    sub.textContent = 'Inicia tu jornada para tomar contactos de la cola sin colisiones';
+    sub.textContent = 'Inicia tu jornada para comenzar';
     btnShift.textContent = 'Iniciar jornada';
     btnShift.className = 'btn btn-primary';
     btnNext.hidden = true;
@@ -631,8 +629,8 @@ function renderCati() {
 
   document.getElementById('btn-open-kobo').href = c.koboUrl;
   document.getElementById('cati-kobo-status').textContent = c.kobo_opened_at
-    ? `Kobo abierto el ${fmtDate(c.kobo_opened_at)} (pre-llenado con Código #${state.user.kobo_code})`
-    : `Pre-llenado automático: Código #${state.user.kobo_code} · ${c.provincia || '—'} · ${c.canton || '—'}`;
+    ? `Abierto el ${fmtDate(c.kobo_opened_at)} · Código #${state.user.kobo_code}`
+    : `Código #${state.user.kobo_code} · ${c.provincia || '—'} · ${c.canton || '—'}`;
 
   state.selectedOutcome = '';
   document.querySelectorAll('.outcome-btn').forEach((b) => b.classList.remove('selected'));
