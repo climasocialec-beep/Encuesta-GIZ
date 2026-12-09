@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#3e0f49" />
     <title>Call Center ProCohesión · OE2 | Clima Social × GIZ</title>
-    <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
+    <link rel="icon" type="image/png" href="/logo-icon-official.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=1" />
+    <link rel="stylesheet" href="/styles.css?v=2" />
   </head>
   <body>
     <div class="franja-textil"></div>
@@ -18,7 +18,11 @@
     <div id="login-screen" class="login-screen" hidden>
       <div class="login-card">
         <div class="login-brand">
-          <img src="/logo-cobranding.svg" alt="Clima Social · GIZ" class="login-logo" />
+          <div class="login-cobranding">
+            <img src="/logo-clima-social-official.png" alt="Clima Social" class="login-logo-cs" />
+            <span class="cobrand-divider" aria-hidden="true"></span>
+            <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" class="login-logo-giz" />
+          </div>
           <span class="badge-pill">PROCOHESIÓN · OE2</span>
           <h1>Centro de Gestión CATI</h1>
           <p>Encuesta de Cohesión Social en Manabí, Esmeraldas, Carchi e Imbabura</p>
@@ -46,7 +50,7 @@
       <aside class="sidebar">
         <div class="sidebar-top">
           <div class="brand-box">
-            <img src="/logo-icon.svg" alt="Clima Social" class="brand-icon" />
+            <img src="/logo-icon-official.png" alt="Clima Social" class="brand-icon" />
             <div>
               <strong>Clima Social</strong>
               <span>ProCohesión · OE2</span>
@@ -76,6 +80,10 @@
           <strong>OE2 · Cohesión Social</strong>
           <small id="sidebar-progress-text">Cargando avance...</small>
           <div class="mini-progress"><span id="sidebar-progress-bar" style="width: 0%"></span></div>
+        </div>
+
+        <div class="sidebar-giz-badge">
+          <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" />
         </div>
 
         <div class="sidebar-user">
@@ -450,6 +458,6 @@
       </main>
     </div>
 
-    <script src="/app.js?v=1"></script>
+    <script src="/app.js?v=2"></script>
   </body>
 </html>
