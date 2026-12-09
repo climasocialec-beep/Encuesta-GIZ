@@ -1,9 +1,9 @@
 :root {
-  /* Paleta Oficial Clima Social (Editorial Warmth & Social Precision) */
-  --cs-plum: #3e0f49;
-  --cs-plum-dark: #280830;
-  --cs-plum-night: #1a0f22;
-  --cs-plum-soft: rgba(62, 15, 73, 0.08);
+  /* Paleta Rojo Vino Institucional & Gris Piedra */
+  --cs-plum: #6e1427;
+  --cs-plum-dark: #520d1c;
+  --cs-plum-night: #3a0914;
+  --cs-plum-soft: rgba(110, 20, 39, 0.09);
 
   --cs-coral: #c23b49;
   --cs-coral-soft: rgba(194, 59, 73, 0.11);
@@ -25,9 +25,9 @@
   --bg-subtle: #e4e0d8;
   --bg-inset: #cec9bf;
 
-  --text-main: #1f1428;
-  --text-soft: #574963;
-  --text-muted: #7c6f87;
+  --text-main: #23181a;
+  --text-soft: #5c4c4f;
+  --text-muted: #7d6d70;
 
   --border: #c0bab0;
   --border-strong: #a8a196;
@@ -38,7 +38,7 @@
   --shadow-card: 0 2px 8px rgba(31, 20, 40, 0.07);
 
   --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-sans); }
@@ -186,7 +186,7 @@ body {
 
 .showcase-footnote {
   font-size: 11.5px;
-  color: #b4a7c0;
+  color: #d9c5ca;
 }
 
 .login-panel {
@@ -395,7 +395,7 @@ body {
   border-radius: var(--radius-sm);
   border: none;
   background: transparent;
-  color: #cfc6d8;
+  color: #e5d6da;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -448,7 +448,7 @@ body {
 .dot-off { background: var(--text-muted); }
 
 .sidebar-campaign strong { display: block; margin-top: 4px; font-size: 13px; color: #faf8f3; }
-.sidebar-campaign small { color: #cfc6d8; font-size: 11.5px; }
+.sidebar-campaign small { color: #e5d6da; font-size: 11.5px; }
 
 .progress-track {
   height: 5px;
@@ -506,7 +506,7 @@ body {
 
 .user-meta { flex: 1; min-width: 0; }
 .user-meta strong { display: block; font-size: 12.5px; color: #faf8f3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-meta span { font-size: 11px; color: #cfc6d8; }
+.user-meta span { font-size: 11px; color: #e5d6da; }
 
 /* ============================================================
    MAIN WORKSPACE
@@ -1061,7 +1061,7 @@ input:focus, select:focus, textarea:focus {
 .shift-bar #btn-shift-toggle.btn-outline:hover { background: rgba(255, 255, 255, 0.16); }
 .shift-bar #btn-next-contact {
   background: var(--cs-gold-bright);
-  color: #1a0f22;
+  color: #3a0914;
   border-color: transparent;
 }
 .shift-bar #btn-next-contact:hover { background: #dc9400; }
@@ -1681,11 +1681,11 @@ input:focus, select:focus, textarea:focus {
 }
 
 .outcome-btn[data-outcome="unreachable"] {
-  background: #6b5b7b;
-  border-color: #534561;
+  background: #5a636e;
+  border-color: #464e57;
 }
 .outcome-btn[data-outcome="unreachable"]:hover {
-  background: #584a66;
+  background: #49515b;
 }
 
 .outcome-btn[data-outcome="refused"] {
@@ -1750,9 +1750,9 @@ textarea {
 .card > .card-header {
   margin: -20px -22px 14px;
   padding: 10px 18px;
-  background: #2a1236;
+  background: #5c1021;
   color: #faf8f3;
-  border-bottom: 1px solid #1a0f22;
+  border-bottom: 1px solid #3a0914;
 }
 
 .card > .card-header h3 {
@@ -1762,7 +1762,7 @@ textarea {
 }
 
 .card > .card-header .muted {
-  color: #d6cde0;
+  color: #eddce0;
 }
 
 .card > .card-header .tab-switch {
@@ -1771,12 +1771,12 @@ textarea {
 }
 
 .card > .card-header .tab-btn {
-  color: #e3dce9;
+  color: #eddce0;
 }
 
 .card > .card-header .tab-btn.active {
   background: #f1efe9;
-  color: #280830;
+  color: #520d1c;
 }
 
 .card > .card-header input[type="date"] {
@@ -1788,9 +1788,9 @@ textarea {
 .contact-table-card .contact-card-head {
   margin: -16px -16px 12px;
   padding: 11px 16px;
-  background: #2a1236;
+  background: #5c1021;
   color: #faf8f3;
-  border-bottom: 1px solid #1a0f22;
+  border-bottom: 1px solid #3a0914;
 }
 
 #cati-name {
@@ -1798,7 +1798,7 @@ textarea {
 }
 
 #cati-badges {
-  color: #d6cde0;
+  color: #eddce0;
 }
 
 .timer-pill {
@@ -1807,7 +1807,7 @@ textarea {
 }
 
 .timer-pill .timer-label {
-  color: #d6cde0;
+  color: #eddce0;
 }
 
 #cati-timer {
@@ -1817,18 +1817,18 @@ textarea {
 .cati-col-outcome .outcome-panel > h3 {
   margin: -13px -14px 12px;
   padding: 10px 14px;
-  background: #2a1236;
+  background: #5c1021;
   color: #faf8f3;
   font-size: 13.5px;
-  border-bottom: 1px solid #1a0f22;
+  border-bottom: 1px solid #3a0914;
 }
 
 .cati-col-script .script-panel-head {
   margin: -16px -16px 12px;
   padding: 10px 16px;
-  background: #2a1236;
+  background: #5c1021;
   color: #faf8f3;
-  border-bottom: 1px solid #1a0f22;
+  border-bottom: 1px solid #3a0914;
 }
 
 .cati-col-script .script-panel-head h3 {
@@ -1836,12 +1836,12 @@ textarea {
 }
 
 .cati-col-script .script-panel-head .muted {
-  color: #d6cde0;
+  color: #eddce0;
 }
 
 /* Secciones y Admin */
 .section-header {
-  background: #2a1236;
+  background: #5c1021;
   color: #faf8f3;
   padding: 9px 14px;
   border-radius: var(--radius-sm);
@@ -1855,14 +1855,14 @@ textarea {
 }
 
 .section-header .muted {
-  color: #d6cde0;
+  color: #eddce0;
 }
 
 #view-admin .card > h3 {
   margin: -20px -22px 14px;
   padding: 10px 18px;
-  background: #2a1236;
+  background: #5c1021;
   color: #faf8f3;
   font-size: 14px;
-  border-bottom: 1px solid #1a0f22;
+  border-bottom: 1px solid #3a0914;
 }
