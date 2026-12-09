@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3e0f49" />
+    <title>Call Center ProCohesión · OE2 | Clima Social × GIZ</title>
+    <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css?v=1" />
+  </head>
+  <body>
+    <div class="franja-textil"></div>
+
+    <!-- LOGIN -->
+    <div id="login-screen" class="login-screen" hidden>
+      <div class="login-card">
+        <div class="login-brand">
+          <img src="/logo-cobranding.svg" alt="Clima Social · GIZ" class="login-logo" />
+          <span class="badge-pill">PROCOHESIÓN · OE2</span>
+          <h1>Centro de Gestión CATI</h1>
+          <p>Encuesta de Cohesión Social en Manabí, Esmeraldas, Carchi e Imbabura</p>
+        </div>
+        <form id="login-form" class="login-form">
+          <div class="field">
+            <label for="login-user">Usuario</label>
+            <input id="login-user" type="text" autocomplete="username" placeholder="Ej. operador1, operador2 o supervisor" required />
+          </div>
+          <div class="field">
+            <label for="login-pass">Contraseña</label>
+            <input id="login-pass" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required />
+          </div>
+          <div id="login-error" class="form-error" hidden></div>
+          <button type="submit" class="btn btn-primary btn-lg w-full">Ingresar a la estación</button>
+        </form>
+        <div class="login-footer">
+          <span>Persistencia SQLite WAL · KoboToolbox integrado</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP SHELL -->
+    <div id="app-shell" class="app-shell" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand-box">
+            <img src="/logo-icon.svg" alt="Clima Social" class="brand-icon" />
+            <div>
+              <strong>Clima Social</strong>
+              <span>ProCohesión · OE2</span>
+            </div>
+          </div>
+          <nav class="nav-list" id="main-nav">
+            <button class="nav-item" data-view="dashboard" data-supervisor-only="true">
+              <span>Resumen y Monitor</span>
+            </button>
+            <button class="nav-item" data-view="cati">
+              <span>Estación CATI</span>
+            </button>
+            <button class="nav-item" data-view="contacts">
+              <span>Contactos</span>
+            </button>
+            <button class="nav-item" data-view="history">
+              <span>Historial</span>
+            </button>
+            <button class="nav-item" data-view="admin" data-supervisor-only="true">
+              <span>Gestión, Excel y Kobo</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-campaign">
+          <div class="live-row"><span class="live-dot"></span> CAMPAÑA ACTIVA</div>
+          <strong>OE2 · Cohesión Social</strong>
+          <small id="sidebar-progress-text">Cargando avance...</small>
+          <div class="mini-progress"><span id="sidebar-progress-bar" style="width: 0%"></span></div>
+        </div>
+
+        <div class="sidebar-user">
+          <div class="avatar" id="user-avatar">CS</div>
+          <div class="user-meta">
+            <strong id="user-name">-</strong>
+            <span id="user-role">-</span>
+          </div>
+          <button id="btn-logout" class="btn-ghost-sm" title="Cerrar sesión">Salir</button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div>
+            <h2 id="view-title">Resumen</h2>
+            <p id="view-subtitle">Panel de control territorial y monitoreo en tiempo real</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="kobo-chip" id="topbar-kobo-chip">Kobo: DRaxxA3E</span>
+            <button id="btn-refresh" class="btn btn-outline btn-sm">Actualizar</button>
+            <a href="/api/export/xlsx" class="btn btn-secondary btn-sm">Exportar Excel</a>
+          </div>
+        </header>
+
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view" hidden>
+          <div class="kpi-grid" id="dash-kpis"></div>
+
+          <div class="section-block">
+            <div class="section-header">
+              <h3>Monitor en vivo de operadores (anti-tiempos muertos)</h3>
+              <span class="muted" id="dash-thresholds">Alerta: 15m amarillo · 30m rojo</span>
+            </div>
+            <div class="operator-grid" id="dash-operators"></div>
+          </div>
+
+          <div class="grid-2col">
+            <div class="card">
+              <div class="card-header">
+                <h3>Avance por Territorio (Provincia → Cantón)</h3>
+                <span class="muted">Haz clic en un cantón para ver sus contactos</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="dash-territory-table">
+                  <thead>
+                    <tr>
+                      <th>Provincia</th>
+                      <th>Cantón</th>
+                      <th>Base</th>
+                      <th>Sin llamar</th>
+                      <th>Seguim.</th>
+                      <th>Efectivas</th>
+                      <th>Avance</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Reprogramados pendientes / vencidos</h3>
+                <span class="muted">Prioridad automática en cola</span>
+              </div>
+              <div id="dash-rescheduled" class="rescheduled-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CATI STATION -->
+        <section id="view-cati" class="view" hidden>
+          <div class="shift-bar card">
+            <div class="shift-status">
+              <span class="status-dot" id="shift-dot"></span>
+              <div>
+                <strong id="shift-label">Jornada no iniciada</strong>
+                <small id="shift-sub">Inicia tu jornada para tomar contactos de la cola sin colisiones</small>
+              </div>
+            </div>
+            <div class="shift-controls">
+              <select id="cati-filter-prov" class="input-sm">
+                <option value="">Todas las provincias</option>
+                <option value="Manabí">Manabí</option>
+                <option value="Esmeraldas">Esmeraldas</option>
+                <option value="Imbabura">Imbabura</option>
+                <option value="Carchi">Carchi</option>
+              </select>
+              <select id="cati-filter-canton" class="input-sm">
+                <option value="">Todos los cantones</option>
+              </select>
+              <button id="btn-shift-toggle" class="btn btn-primary">Iniciar jornada</button>
+              <button id="btn-next-contact" class="btn btn-secondary" hidden>Tomar siguiente contacto</button>
+            </div>
+          </div>
+
+          <div id="cati-empty" class="card empty-state">
+            <h3>Listo para llamar</h3>
+            <p>Inicia tu jornada y presiona <strong>"Tomar siguiente contacto"</strong>. El sistema bloquea el contacto por 15 minutos para que el otro operador no reciba el mismo número.</p>
+          </div>
+
+          <div id="cati-workspace" class="cati-grid" hidden>
+            <div class="cati-main">
+              <div class="card contact-hero">
+                <div class="contact-hero-top">
+                  <div>
+                    <div class="badges-row" id="cati-badges"></div>
+                    <h2 id="cati-name">-</h2>
+                    <p class="contact-terr" id="cati-terr">-</p>
+                  </div>
+                  <div class="timer-box">
+                    <span class="timer-label">TIEMPO EN FICHA</span>
+                    <strong class="mono" id="cati-timer">00:00</strong>
+                  </div>
+                </div>
+
+                <div id="cati-alerts" class="alerts-stack"></div>
+
+                <div class="contact-meta-grid">
+                  <div class="meta-box">
+                    <span class="meta-label">Teléfonos</span>
+                    <div class="phone-row">
+                      <strong class="mono phone-big" id="cati-phone">-</strong>
+                      <button id="btn-copy-phone" class="btn btn-outline btn-xs">Copiar</button>
+                      <a id="btn-tel-link" href="#" class="btn btn-outline btn-xs">Llamar</a>
+                    </div>
+                    <div id="cati-phone-alt" class="muted mono" style="margin-top:4px;font-size:12px;"></div>
+                  </div>
+
+                  <div class="meta-box">
+                    <span class="meta-label">WhatsApp rápido</span>
+                    <div class="wa-row">
+                      <a id="btn-wa-invite" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-xs">Invitación / Aviso</a>
+                      <a id="btn-wa-noanswer" href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">No contestó</a>
+                    </div>
+                  </div>
+
+                  <div class="meta-box">
+                    <span class="meta-label">Territorio en llamada (editable)</span>
+                    <div class="inline-edit">
+                      <input id="cati-edit-canton" type="text" class="input-xs" placeholder="Cantón" />
+                      <input id="cati-edit-barrio" type="text" class="input-xs" placeholder="Barrio / Comunidad" />
+                      <button id="btn-save-terr" class="btn btn-outline btn-xs">Guardar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-pill" id="cati-course">-</div>
+
+                <div class="script-box">
+                  <div class="script-header">
+                    <strong>Guion oficial ProCohesión (Kobo DRaxxA3E)</strong>
+                    <span>~7 min · Confidencial</span>
+                  </div>
+                  <p id="cati-script-greeting"></p>
+                  <p id="cati-script-intro"></p>
+                  <p id="cati-script-icebreaker"></p>
+                  <p class="muted" id="cati-script-closing"></p>
+                </div>
+
+                <div class="kobo-launch-bar">
+                  <div>
+                    <strong>Encuesta en vivo · KoboToolbox</strong>
+                    <small id="cati-kobo-status">Se pre-llena automáticamente Código Encuestador, Provincia, Cantón y Barrio.</small>
+                  </div>
+                  <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-kobo">Abrir Encuesta Kobo (Pre-llenada)</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="cati-side">
+              <div class="card outcome-panel">
+                <h3>Registrar resultado de llamada</h3>
+                <div class="outcome-grid" id="outcome-buttons">
+                  <button type="button" class="outcome-btn" data-outcome="effective">Efectiva (Completa)</button>
+                  <button type="button" class="outcome-btn" data-outcome="rescheduled">Reprogramar</button>
+                  <button type="button" class="outcome-btn" data-outcome="no-answer">No contesta</button>
+                  <button type="button" class="outcome-btn" data-outcome="unreachable">Fuera de cobertura / Apagado</button>
+                  <button type="button" class="outcome-btn" data-outcome="refused">Rechaza participar</button>
+                  <button type="button" class="outcome-btn" data-outcome="wrong">Número equivocado</button>
+                </div>
+
+                <div id="reschedule-box" class="reschedule-box" hidden>
+                  <label>Fecha y hora de reprogramación</label>
+                  <div class="quick-resched">
+                    <button type="button" class="btn btn-outline btn-xs" data-resched="1h">+1 hora</button>
+                    <button type="button" class="btn btn-outline btn-xs" data-resched="today16">Hoy 16:00</button>
+                    <button type="button" class="btn btn-outline btn-xs" data-resched="tomorrow9">Mañana 09:00</button>
+                  </div>
+                  <input id="cati-resched-input" type="datetime-local" class="input-sm w-full" />
+                </div>
+
+                <div class="field" style="margin-top:12px;">
+                  <label for="cati-notes">Observaciones de la llamada</label>
+                  <textarea id="cati-notes" rows="3" placeholder="Ej. Confirmó barrio, pidió llamar en la tarde, etc."></textarea>
+                </div>
+
+                <div class="outcome-actions">
+                  <button id="btn-save-call" class="btn btn-primary w-full" disabled>Guardar y siguiente contacto</button>
+                  <button id="btn-release-contact" class="btn btn-ghost-sm w-full">Liberar contacto sin guardar</button>
+                </div>
+              </div>
+
+              <div class="card" id="cati-history-card">
+                <h4>Historial previo de este contacto</h4>
+                <div id="cati-contact-history" class="mini-history"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CONTACTS -->
+        <section id="view-contacts" class="view" hidden>
+          <div class="card">
+            <div class="filters-bar">
+              <input id="filter-q" type="search" class="input-sm" placeholder="Buscar nombre, ID, celular, barrio o curso..." />
+              <select id="filter-prov" class="input-sm">
+                <option value="">Todas las provincias</option>
+                <option value="Manabí">Manabí</option>
+                <option value="Esmeraldas">Esmeraldas</option>
+                <option value="Imbabura">Imbabura</option>
+                <option value="Carchi">Carchi</option>
+              </select>
+              <select id="filter-status" class="input-sm">
+                <option value="">Todos los estados</option>
+                <option value="uncalled">Sin llamar</option>
+                <option value="rescheduled">Reprogramados</option>
+                <option value="no-answer">No contesta</option>
+                <option value="effective">Efectivas</option>
+                <option value="refused">Rechazados</option>
+                <option value="wrong">Número equivocado</option>
+                <option value="discarded">Descartados</option>
+              </select>
+              <select id="filter-kobo" class="input-sm">
+                <option value="">Todo Kobo</option>
+                <option value="Válido en Kobo">Válido en Kobo</option>
+                <option value="Fuera de lista cantones Kobo">Fuera de lista cantones Kobo</option>
+                <option value="Cantón por confirmar">Cantón por confirmar</option>
+              </select>
+              <label class="check-inline"><input id="filter-shared" type="checkbox" /> Solo tel. compartido</label>
+            </div>
+            <div class="muted" id="contacts-count" style="margin-bottom:10px;"></div>
+            <div class="table-wrap">
+              <table class="data-table" id="contacts-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Participante</th>
+                    <th>Territorio</th>
+                    <th>Celular</th>
+                    <th>Estado</th>
+                    <th>Intentos</th>
+                    <th>Último op.</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: HISTORY -->
+        <section id="view-history" class="view" hidden>
+          <div class="card">
+            <div class="filters-bar">
+              <input id="hist-q" type="search" class="input-sm" placeholder="Buscar por contacto, ID, cantón o nota..." />
+              <select id="hist-outcome" class="input-sm">
+                <option value="">Todos los resultados</option>
+                <option value="effective">Efectiva</option>
+                <option value="rescheduled">Reprogramado</option>
+                <option value="no-answer">No contesta</option>
+                <option value="unreachable">Fuera de cobertura</option>
+                <option value="refused">Rechaza</option>
+                <option value="wrong">Equivocado</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="history-table">
+                <thead>
+                  <tr>
+                    <th>Fecha / Hora</th>
+                    <th>ID</th>
+                    <th>Participante</th>
+                    <th>Territorio</th>
+                    <th>Operador</th>
+                    <th>Intento</th>
+                    <th>Resultado</th>
+                    <th>Notas</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ADMIN (SUPERVISOR) -->
+        <section id="view-admin" class="view" hidden>
+          <div class="grid-2col">
+            <div class="card">
+              <h3>Equipo de Operadores (Kobo `codencu` y accesos)</h3>
+              <p class="muted" style="margin-bottom:12px;">Personaliza el nombre real de cada operador, su código de encuestador Kobo y su contraseña.</p>
+              <div id="admin-team-list" class="team-list"></div>
+            </div>
+
+            <div class="card">
+              <h3>Parámetros de Campaña & Respaldos</h3>
+              <form id="admin-settings-form" class="settings-form">
+                <div class="field">
+                  <label>URL Formulario Kobo</label>
+                  <input id="set-kobo-url" type="url" required />
+                </div>
+                <div class="grid-3col">
+                  <div class="field">
+                    <label>Máx. intentos</label>
+                    <input id="set-max-attempts" type="number" min="1" max="10" />
+                  </div>
+                  <div class="field">
+                    <label>Enfriamiento (h)</label>
+                    <input id="set-cooldown" type="number" min="0" max="72" />
+                  </div>
+                  <div class="field">
+                    <label>Meta encuestas</label>
+                    <input id="set-goal" type="number" min="1" />
+                  </div>
+                </div>
+                <div class="grid-2col-sm">
+                  <div class="field">
+                    <label>Alerta amarilla (min)</label>
+                    <input id="set-warn-min" type="number" min="5" max="120" />
+                  </div>
+                  <div class="field">
+                    <label>Alerta roja (min)</label>
+                    <input id="set-alert-min" type="number" min="10" max="240" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Guardar parámetros</button>
+              </form>
+              <hr class="sep" />
+              <div class="backup-row">
+                <a href="/api/backup/sqlite" class="btn btn-outline btn-sm">Descargar SQLite (.sqlite)</a>
+                <a href="/api/backup/json" class="btn btn-outline btn-sm">Descargar Snapshot JSON</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Importar nuevo lote de contactos (.xlsx)</h3>
+              <p class="muted" style="margin-bottom:10px;">Deduplica automáticamente contra la base actual en SQLite y conserva el historial intacto.</p>
+              <form id="import-form" class="upload-row">
+                <input id="import-file" type="file" accept=".xlsx" required />
+                <button type="submit" class="btn btn-secondary btn-sm">Importar lote</button>
+              </form>
+              <div id="import-result" class="result-box" hidden></div>
+            </div>
+
+            <div class="card">
+              <h3>Conciliar exportación de KoboToolbox (.xlsx)</h3>
+              <p class="muted" style="margin-bottom:10px;">Sube el Excel descargado de Kobo para cruzar encuestas válidas contra efectivas del Call Center.</p>
+              <form id="reconcile-form" class="upload-row">
+                <input id="reconcile-file" type="file" accept=".xlsx" required />
+                <button type="submit" class="btn btn-primary btn-sm">Cruzar con Kobo</button>
+              </form>
+              <div id="reconcile-result" class="result-box" hidden></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js?v=1"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "call-center-procohesion-oe2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma CATI y Supervisión de Campo · ProCohesión OE2 (Clima Social & GIZ)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}
