@@ -1739,3 +1739,130 @@ textarea {
 .cati-col-script .script-panel {
   background: #e7e3da;
 }
+
+/* ============================================================
+   V16: FRANJAS DE COLOR OSCURO EN TÍTULOS
+   ============================================================ */
+.card {
+  overflow: hidden;
+}
+
+.card > .card-header {
+  margin: -20px -22px 14px;
+  padding: 10px 18px;
+  background: #2a1236;
+  color: #faf8f3;
+  border-bottom: 1px solid #1a0f22;
+}
+
+.card > .card-header h3 {
+  color: #faf8f3;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card > .card-header .muted {
+  color: #d6cde0;
+}
+
+.card > .card-header .tab-switch {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.card > .card-header .tab-btn {
+  color: #e3dce9;
+}
+
+.card > .card-header .tab-btn.active {
+  background: #f1efe9;
+  color: #280830;
+}
+
+.card > .card-header input[type="date"] {
+  background: #f8f7f3;
+  color: #1f1428;
+}
+
+/* Workspace 3 columnas: Contacto, Resultado, Guion */
+.contact-table-card .contact-card-head {
+  margin: -16px -16px 12px;
+  padding: 11px 16px;
+  background: #2a1236;
+  color: #faf8f3;
+  border-bottom: 1px solid #1a0f22;
+}
+
+#cati-name {
+  color: #faf8f3;
+}
+
+#cati-badges {
+  color: #d6cde0;
+}
+
+.timer-pill {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.timer-pill .timer-label {
+  color: #d6cde0;
+}
+
+#cati-timer {
+  color: var(--cs-gold-bright);
+}
+
+.cati-col-outcome .outcome-panel > h3 {
+  margin: -13px -14px 12px;
+  padding: 10px 14px;
+  background: #2a1236;
+  color: #faf8f3;
+  font-size: 13.5px;
+  border-bottom: 1px solid #1a0f22;
+}
+
+.cati-col-script .script-panel-head {
+  margin: -16px -16px 12px;
+  padding: 10px 16px;
+  background: #2a1236;
+  color: #faf8f3;
+  border-bottom: 1px solid #1a0f22;
+}
+
+.cati-col-script .script-panel-head h3 {
+  color: #faf8f3;
+}
+
+.cati-col-script .script-panel-head .muted {
+  color: #d6cde0;
+}
+
+/* Secciones y Admin */
+.section-header {
+  background: #2a1236;
+  color: #faf8f3;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.section-header h3 {
+  color: #faf8f3;
+  font-size: 14px;
+}
+
+.section-header .muted {
+  color: #d6cde0;
+}
+
+#view-admin .card > h3 {
+  margin: -20px -22px 14px;
+  padding: 10px 18px;
+  background: #2a1236;
+  color: #faf8f3;
+  font-size: 14px;
+  border-bottom: 1px solid #1a0f22;
+}
