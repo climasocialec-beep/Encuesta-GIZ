@@ -29,6 +29,13 @@ const {
 } = require('./src/excel');
 
 const app = express();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  next();
+});
 const PORT = Number(process.env.PORT || 10000);
 const LOCK_MINUTES = 15;
 const CLOSED_STATUSES = new Set(['effective', 'refused', 'wrong', 'discarded']);

@@ -9,10 +9,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=22" />
+    <link rel="stylesheet" href="/styles.css?v=23" />
   </head>
-  <body>
+  <body oncontextmenu="return false;" ondragstart="return false;">
     <div class="cs-top-ribbon" aria-hidden="true"></div>
+
+    <!-- ESCUDO ANTI-INSPECCIÓN -->
+    <div id="devToolsShield" class="devtools-shield" hidden>
+      <div class="devtools-shield-card">
+        <img src="/logo-clima-social-dark.png" alt="Clima Social" class="shield-logo" />
+        <h3>Modo Protegido · Clima Social</h3>
+        <p>Las herramientas de inspección están deshabilitadas durante la operación de llamadas.</p>
+        <button id="btn-shield-reload" type="button" class="btn btn-amber btn-sm">Reanudar plataforma</button>
+      </div>
+    </div>
     <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
     <div id="login-screen" class="login-screen" hidden>
       <div class="login-split">
@@ -119,6 +129,9 @@
               <span>Menú</span>
             </button>
             <h2 id="view-title">Resumen</h2>
+          </div>
+          <div class="topbar-center">
+            <img src="/logo-clima-social-official.png" alt="Clima Social · Equipo Técnico" class="topbar-cs-logo" />
           </div>
           <div class="topbar-actions">
             <span class="kobo-meta" id="topbar-kobo-chip" data-supervisor-only="true">Kobo · DRaxxA3E</span>
@@ -585,6 +598,6 @@
       </main>
     </div>
 
-    <script src="/app.js?v=21"></script>
+    <script src="/app.bundle.min.js?v=23"></script>
   </body>
 </html>

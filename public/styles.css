@@ -1470,3 +1470,226 @@ input:focus, select:focus, textarea:focus {
   background: #a82d3a;
   border-color: #881337;
 }
+
+/* ============================================================
+   V23: 3×1 SIMÉTRICO, LOGOS CENTRADOS, GIZ GRANDE, ANIMACIONES & ESCUDO
+   ============================================================ */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Login: logos y textos centrados + logo GIZ más grande */
+.login-showcase {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 28px;
+  padding: 40px 36px;
+}
+
+.showcase-cs-logo {
+  max-width: 245px;
+  margin: 0 auto;
+}
+
+.showcase-body {
+  text-align: center;
+  max-width: 340px;
+}
+
+.giz-frame {
+  padding: 14px 24px;
+  border-radius: 12px;
+}
+
+.giz-frame img {
+  max-height: 58px;
+  max-width: 240px;
+}
+
+/* Sidebar: logo y PROCOHESIÓN · OE2 centrados */
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 8px 16px;
+}
+
+.sidebar-cs-logo {
+  max-width: 176px;
+  margin: 0 auto;
+}
+
+.brand-meta {
+  text-align: center;
+}
+
+/* Topbar con logo Clima Social centrado horizontal y verticalmente */
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-cs-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.topbar-actions {
+  justify-content: flex-end;
+}
+
+/* 3 viñetas de Mi jornada: mismo ancho y mismo alto */
+.cati-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+
+.cati-col-contact,
+.cati-col-script,
+.cati-col-outcome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cati-col-contact > .card,
+.cati-col-script > .card,
+.cati-col-outcome > .card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-table-card .history-inline,
+.cati-col-script .script-closing,
+.cati-col-outcome .outcome-actions {
+  margin-top: auto;
+}
+
+.cati-col-outcome .field {
+  margin-bottom: 10px;
+}
+
+/* Animaciones premium sutiles */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseLive {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+}
+
+.view:not([hidden]) {
+  animation: viewEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cati-grid-3 > div:nth-child(1) { animation: viewEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0ms both; }
+.cati-grid-3 > div:nth-child(2) { animation: viewEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) 45ms both; }
+.cati-grid-3 > div:nth-child(3) { animation: viewEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) 90ms both; }
+
+.status-dot.active {
+  animation: pulseLive 2.2s infinite;
+}
+
+.card,
+.op-card,
+.tray-item {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.op-card:hover,
+.tray-item:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Escudo anti-inspección */
+.devtools-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.devtools-shield-card {
+  max-width: 400px;
+  width: 100%;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  text-align: center;
+  color: #f8fafc;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+}
+
+.shield-logo {
+  max-width: 180px;
+  margin: 0 auto 16px;
+  display: block;
+}
+
+.devtools-shield-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.devtools-shield-card p {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1180px) {
+  .cati-grid-3 { grid-template-columns: 1.15fr 1fr; }
+  .topbar { grid-template-columns: 1fr auto; }
+  .topbar-center { display: none; }
+}
+
+@media (max-width: 900px) {
+  .cati-grid-3 { grid-template-columns: 1fr; }
+}
