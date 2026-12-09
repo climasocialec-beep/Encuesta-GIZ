@@ -626,15 +626,8 @@ function renderCati() {
   document.getElementById('btn-tel-link').href = `tel:${c.celular}`;
   document.getElementById('cati-phone-alt').textContent = c.celular_alt ? `Alt: ${fmtPhone(c.celular_alt)}` : '';
 
-  const waPhone = c.celular.startsWith('0') ? `593${c.celular.slice(1)}` : c.celular;
-  const waInviteMsg = encodeURIComponent(
-    `Hola ${c.participante}, le saluda ${state.user.full_name} del equipo de Clima Social (Programa ProCohesión - GIZ). En unos minutos le estaremos llamando para una breve encuesta de 7 minutos sobre cohesión social en su barrio. ¡Muchas gracias!`
-  );
-  const waNoAnsMsg = encodeURIComponent(
-    `Hola ${c.participante}, le saluda ${state.user.full_name} de Clima Social (Programa ProCohesión - GIZ). Intentamos comunicarnos por teléfono para una breve encuesta. ¿En qué horario podríamos volver a llamarle?`
-  );
-  document.getElementById('btn-wa-invite').href = `https://wa.me/${waPhone}?text=${waInviteMsg}`;
-  document.getElementById('btn-wa-noanswer').href = `https://wa.me/${waPhone}?text=${waNoAnsMsg}`;
+  state.waInviteText = `Hola ${c.participante}, le saluda ${state.user.full_name} del equipo de Clima Social (Programa ProCohesión - GIZ). En unos minutos le estaremos llamando para una breve encuesta de 7 minutos sobre cohesión social en su barrio. ¡Muchas gracias!`;
+  state.waNoAnswerText = `Hola ${c.participante}, le saluda ${state.user.full_name} del equipo de Clima Social (Programa ProCohesión - GIZ). Intentamos comunicarnos por teléfono para una breve encuesta. ¿En qué horario podríamos volver a llamarle?`;
 
   document.getElementById('cati-course').textContent = c.curso || 'No especificado';
 
@@ -1011,10 +1004,37 @@ document.getElementById('btn-shift-toggle').addEventListener('click', async () =
 
 document.getElementById('btn-next-contact').addEventListener('click', takeNextContact);
 
+async function copyTextToClipboard(text, successMsg) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(successMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast(successMsg);
+  }
+}
+
 document.getElementById('btn-copy-phone').addEventListener('click', () => {
   if (!state.activeContact) return;
-  navigator.clipboard.writeText(state.activeContact.celular);
-  toast('Teléfono copiado');
+  copyTextToClipboard(state.activeContact.celular, 'Teléfono copiado');
+});
+
+document.getElementById('btn-wa-invite').addEventListener('click', () => {
+  if (!state.activeContact || !state.waInviteText) return;
+  copyTextToClipboard(state.waInviteText, 'Mensaje de invitación copiado');
+});
+
+document.getElementById('btn-wa-noanswer').addEventListener('click', () => {
+  if (!state.activeContact || !state.waNoAnswerText) return;
+  copyTextToClipboard(state.waNoAnswerText, 'Mensaje de no contestó copiado');
 });
 
 document.getElementById('btn-open-kobo').addEventListener('click', () => {
