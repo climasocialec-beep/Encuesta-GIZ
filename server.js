@@ -83,15 +83,30 @@ app.get('/api/health', (_req, res) => {
 // ============================================================
 // AUTH
 // ============================================================
+app.get('/api/auth/public-operators', (_req, res) => {
+  const operators = db.prepare(`
+    SELECT username, full_name, initials, kobo_code
+    FROM users
+    WHERE role = 'operator' AND active = 1
+    ORDER BY kobo_code ASC
+  `).all();
+  res.json({ operators });
+});
+
 app.post('/api/auth/login', (req, res) => {
   const { username, password } = req.body || {};
-  if (!username || !password) {
-    return res.status(400).json({ error: 'Ingresa usuario y contraseña' });
+  if (!username) {
+    return res.status(400).json({ error: 'Selecciona un operador o ingresa supervisión' });
   }
   const user = db.prepare('SELECT * FROM users WHERE LOWER(username) = LOWER(?)').get(String(username).trim());
   const { verifyPassword } = require('./src/db');
-  if (!user || !user.active || !verifyPassword(password, user.password_hash)) {
-    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  if (!user || !user.active) {
+    return res.status(401).json({ error: 'Usuario no encontrado o inactivo' });
+  }
+  if (user.role === 'supervisor') {
+    if (!password || !verifyPassword(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Contraseña de supervisión incorrecta' });
+    }
   }
 
   db.prepare('UPDATE users SET last_seen_at = ? WHERE username = ?').run(new Date().toISOString(), user.username);

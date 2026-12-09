@@ -3,44 +3,55 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#3e0f49" />
+    <meta name="theme-color" content="#0b101b" />
     <title>Call Center ProCohesión · OE2 | Clima Social × GIZ</title>
     <link rel="icon" type="image/png" href="/logo-icon-official.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=2" />
+    <link rel="stylesheet" href="/styles.css?v=3" />
   </head>
   <body>
-    <div class="franja-textil"></div>
-
     <!-- LOGIN -->
     <div id="login-screen" class="login-screen" hidden>
       <div class="login-card">
-        <div class="login-brand">
-          <div class="login-cobranding">
+        <div class="login-cobranding">
+          <div class="cobrand-slot">
             <img src="/logo-clima-social-official.png" alt="Clima Social" class="login-logo-cs" />
-            <span class="cobrand-divider" aria-hidden="true"></span>
+          </div>
+          <span class="cobrand-divider" aria-hidden="true"></span>
+          <div class="cobrand-slot">
             <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" class="login-logo-giz" />
           </div>
-          <span class="badge-pill">PROCOHESIÓN · OE2</span>
-          <h1>Centro de Gestión CATI</h1>
-          <p>Encuesta de Cohesión Social en Manabí, Esmeraldas, Carchi e Imbabura</p>
         </div>
-        <form id="login-form" class="login-form">
-          <div class="field">
-            <label for="login-user">Usuario</label>
-            <input id="login-user" type="text" autocomplete="username" placeholder="Ej. operador1, operador2 o supervisor" required />
-          </div>
-          <div class="field">
-            <label for="login-pass">Contraseña</label>
-            <input id="login-pass" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required />
-          </div>
-          <div id="login-error" class="form-error" hidden></div>
-          <button type="submit" class="btn btn-primary btn-lg w-full">Ingresar a la estación</button>
-        </form>
+
+        <div class="login-header">
+          <span class="eyebrow">PROCOHESIÓN · OE2</span>
+          <h1>Estación de Encuestas Telefónicas</h1>
+          <p>Selecciona tu perfil de operador para iniciar o ingresa con supervisión.</p>
+        </div>
+
+        <div class="login-section">
+          <div class="login-section-title">Ingreso de Operadores</div>
+          <div id="login-operators-grid" class="operators-entry-grid"></div>
+        </div>
+
+        <div class="login-divider">
+          <span>Supervisión</span>
+        </div>
+
+        <details class="supervisor-details" id="supervisor-details">
+          <summary class="supervisor-toggle">Acceso de Supervisión (requiere clave)</summary>
+          <form id="supervisor-login-form" class="supervisor-form">
+            <input id="sup-pass" type="password" autocomplete="current-password" placeholder="Contraseña de supervisión" required />
+            <button type="submit" class="btn btn-primary">Entrar</button>
+          </form>
+        </details>
+
+        <div id="login-error" class="form-error" hidden></div>
+
         <div class="login-footer">
-          <span>Persistencia SQLite WAL · KoboToolbox integrado</span>
+          <span>Manabí · Esmeraldas · Carchi · Imbabura</span>
         </div>
       </div>
     </div>
@@ -49,50 +60,55 @@
     <div id="app-shell" class="app-shell" hidden>
       <aside class="sidebar">
         <div class="sidebar-top">
-          <div class="brand-box">
-            <img src="/logo-icon-official.png" alt="Clima Social" class="brand-icon" />
-            <div>
-              <strong>Clima Social</strong>
-              <span>ProCohesión · OE2</span>
-            </div>
+          <div class="brand-block">
+            <img src="/logo-clima-social-dark.png" alt="Clima Social · Equipo Técnico" class="sidebar-cs-logo" />
+            <div class="brand-meta">ProCohesión · OE2</div>
           </div>
+
           <nav class="nav-list" id="main-nav">
             <button class="nav-item" data-view="dashboard" data-supervisor-only="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
               <span>Resumen y Monitor</span>
             </button>
             <button class="nav-item" data-view="cati">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
               <span>Estación CATI</span>
             </button>
             <button class="nav-item" data-view="contacts">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               <span>Contactos</span>
             </button>
             <button class="nav-item" data-view="history">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
               <span>Historial</span>
             </button>
             <button class="nav-item" data-view="admin" data-supervisor-only="true">
-              <span>Gestión, Excel y Kobo</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Gestión y Kobo</span>
             </button>
           </nav>
         </div>
 
-        <div class="sidebar-campaign">
-          <div class="live-row"><span class="live-dot"></span> CAMPAÑA ACTIVA</div>
-          <strong>OE2 · Cohesión Social</strong>
-          <small id="sidebar-progress-text">Cargando avance...</small>
-          <div class="mini-progress"><span id="sidebar-progress-bar" style="width: 0%"></span></div>
-        </div>
-
-        <div class="sidebar-giz-badge">
-          <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" />
-        </div>
-
-        <div class="sidebar-user">
-          <div class="avatar" id="user-avatar">CS</div>
-          <div class="user-meta">
-            <strong id="user-name">-</strong>
-            <span id="user-role">-</span>
+        <div class="sidebar-bottom">
+          <div class="sidebar-campaign">
+            <div class="live-row"><span class="status-dot-sm dot-ok"></span> CAMPAÑA ACTIVA</div>
+            <strong>OE2 · Cohesión Social</strong>
+            <small id="sidebar-progress-text">Cargando avance...</small>
+            <div class="progress-track"><span id="sidebar-progress-bar" style="width: 0%"></span></div>
           </div>
-          <button id="btn-logout" class="btn-ghost-sm" title="Cerrar sesión">Salir</button>
+
+          <div class="sidebar-giz-badge">
+            <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" />
+          </div>
+
+          <div class="sidebar-user">
+            <div class="avatar" id="user-avatar">CS</div>
+            <div class="user-meta">
+              <strong id="user-name">-</strong>
+              <span id="user-role">-</span>
+            </div>
+            <button id="btn-logout" class="btn-ghost-sm" title="Cerrar sesión">Salir</button>
+          </div>
         </div>
       </aside>
 
@@ -103,9 +119,9 @@
             <p id="view-subtitle">Panel de control territorial y monitoreo en tiempo real</p>
           </div>
           <div class="topbar-actions">
-            <span class="kobo-chip" id="topbar-kobo-chip">Kobo: DRaxxA3E</span>
+            <span class="kobo-meta" id="topbar-kobo-chip">Formulario Kobo · DRaxxA3E</span>
             <button id="btn-refresh" class="btn btn-outline btn-sm">Actualizar</button>
-            <a href="/api/export/xlsx" class="btn btn-secondary btn-sm">Exportar Excel</a>
+            <a href="/api/export/xlsx" class="btn btn-outline btn-sm">Exportar Excel</a>
           </div>
         </header>
 
@@ -117,8 +133,8 @@
 
           <div class="section-block">
             <div class="section-header">
-              <h3>Monitor en vivo de operadores (anti-tiempos muertos)</h3>
-              <span class="muted" id="dash-thresholds">Alerta: 15m amarillo · 30m rojo</span>
+              <h3>Monitor en vivo de operadores</h3>
+              <span class="muted" id="dash-thresholds">Umbrales: 15m atención · 30m alerta</span>
             </div>
             <div class="operator-grid" id="dash-operators"></div>
           </div>
@@ -126,8 +142,8 @@
           <div class="grid-2col">
             <div class="card">
               <div class="card-header">
-                <h3>Avance por Territorio (Provincia → Cantón)</h3>
-                <span class="muted">Haz clic en un cantón para ver sus contactos</span>
+                <h3>Avance por Territorio</h3>
+                <span class="muted">Provincia y cantón</span>
               </div>
               <div class="table-wrap">
                 <table class="data-table" id="dash-territory-table">
@@ -135,10 +151,10 @@
                     <tr>
                       <th>Provincia</th>
                       <th>Cantón</th>
-                      <th>Base</th>
-                      <th>Sin llamar</th>
-                      <th>Seguim.</th>
-                      <th>Efectivas</th>
+                      <th class="num">Base</th>
+                      <th class="num">Sin llamar</th>
+                      <th class="num">Seguim.</th>
+                      <th class="num">Efectivas</th>
                       <th>Avance</th>
                       <th></th>
                     </tr>
@@ -150,8 +166,8 @@
 
             <div class="card">
               <div class="card-header">
-                <h3>Reprogramados pendientes / vencidos</h3>
-                <span class="muted">Prioridad automática en cola</span>
+                <h3>Reprogramados pendientes</h3>
+                <span class="muted">Prioridad en cola</span>
               </div>
               <div id="dash-rescheduled" class="rescheduled-list"></div>
             </div>
@@ -180,13 +196,13 @@
                 <option value="">Todos los cantones</option>
               </select>
               <button id="btn-shift-toggle" class="btn btn-primary">Iniciar jornada</button>
-              <button id="btn-next-contact" class="btn btn-secondary" hidden>Tomar siguiente contacto</button>
+              <button id="btn-next-contact" class="btn btn-outline" hidden>Tomar siguiente contacto</button>
             </div>
           </div>
 
           <div id="cati-empty" class="card empty-state">
-            <h3>Listo para llamar</h3>
-            <p>Inicia tu jornada y presiona <strong>"Tomar siguiente contacto"</strong>. El sistema bloquea el contacto por 15 minutos para que el otro operador no reciba el mismo número.</p>
+            <h3>Estación lista para operar</h3>
+            <p>Inicia tu jornada y presiona <strong>Tomar siguiente contacto</strong>. El contacto queda asignado exclusivamente a tu sesión por 15 minutos.</p>
           </div>
 
           <div id="cati-workspace" class="cati-grid" hidden>
@@ -194,7 +210,7 @@
               <div class="card contact-hero">
                 <div class="contact-hero-top">
                   <div>
-                    <div class="badges-row" id="cati-badges"></div>
+                    <div class="meta-inline" id="cati-badges"></div>
                     <h2 id="cati-name">-</h2>
                     <p class="contact-terr" id="cati-terr">-</p>
                   </div>
@@ -208,38 +224,38 @@
 
                 <div class="contact-meta-grid">
                   <div class="meta-box">
-                    <span class="meta-label">Teléfonos</span>
+                    <span class="meta-label">Teléfono</span>
                     <div class="phone-row">
                       <strong class="mono phone-big" id="cati-phone">-</strong>
                       <button id="btn-copy-phone" class="btn btn-outline btn-xs">Copiar</button>
                       <a id="btn-tel-link" href="#" class="btn btn-outline btn-xs">Llamar</a>
                     </div>
-                    <div id="cati-phone-alt" class="muted mono" style="margin-top:4px;font-size:12px;"></div>
+                    <div id="cati-phone-alt" class="muted mono" style="margin-top:6px;font-size:12px;"></div>
                   </div>
 
                   <div class="meta-box">
-                    <span class="meta-label">WhatsApp rápido</span>
+                    <span class="meta-label">WhatsApp</span>
                     <div class="wa-row">
-                      <a id="btn-wa-invite" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-xs">Invitación / Aviso</a>
+                      <a id="btn-wa-invite" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-xs">Invitación</a>
                       <a id="btn-wa-noanswer" href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">No contestó</a>
                     </div>
                   </div>
 
                   <div class="meta-box">
-                    <span class="meta-label">Territorio en llamada (editable)</span>
+                    <span class="meta-label">Confirmar territorio</span>
                     <div class="inline-edit">
                       <input id="cati-edit-canton" type="text" class="input-xs" placeholder="Cantón" />
                       <input id="cati-edit-barrio" type="text" class="input-xs" placeholder="Barrio / Comunidad" />
-                      <button id="btn-save-terr" class="btn btn-outline btn-xs">Guardar</button>
+                      <button id="btn-save-terr" class="btn btn-outline btn-xs">Guardar territorio</button>
                     </div>
                   </div>
                 </div>
 
-                <div class="course-pill" id="cati-course">-</div>
+                <div class="course-line" id="cati-course">-</div>
 
                 <div class="script-box">
                   <div class="script-header">
-                    <strong>Guion oficial ProCohesión (Kobo DRaxxA3E)</strong>
+                    <strong>Guion ProCohesión · Kobo DRaxxA3E</strong>
                     <span>~7 min · Confidencial</span>
                   </div>
                   <p id="cati-script-greeting"></p>
@@ -251,23 +267,23 @@
                 <div class="kobo-launch-bar">
                   <div>
                     <strong>Encuesta en vivo · KoboToolbox</strong>
-                    <small id="cati-kobo-status">Se pre-llena automáticamente Código Encuestador, Provincia, Cantón y Barrio.</small>
+                    <small id="cati-kobo-status">Se pre-llena Código de Encuestador, Provincia, Cantón y Barrio.</small>
                   </div>
-                  <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-kobo">Abrir Encuesta Kobo (Pre-llenada)</a>
+                  <a id="btn-open-kobo" href="#" target="_blank" rel="noreferrer" class="btn btn-kobo">Abrir Encuesta Kobo</a>
                 </div>
               </div>
             </div>
 
             <div class="cati-side">
               <div class="card outcome-panel">
-                <h3>Registrar resultado de llamada</h3>
+                <h3>Resultado de la llamada</h3>
                 <div class="outcome-grid" id="outcome-buttons">
-                  <button type="button" class="outcome-btn" data-outcome="effective">Efectiva (Completa)</button>
+                  <button type="button" class="outcome-btn" data-outcome="effective">Efectiva</button>
                   <button type="button" class="outcome-btn" data-outcome="rescheduled">Reprogramar</button>
                   <button type="button" class="outcome-btn" data-outcome="no-answer">No contesta</button>
-                  <button type="button" class="outcome-btn" data-outcome="unreachable">Fuera de cobertura / Apagado</button>
-                  <button type="button" class="outcome-btn" data-outcome="refused">Rechaza participar</button>
-                  <button type="button" class="outcome-btn" data-outcome="wrong">Número equivocado</button>
+                  <button type="button" class="outcome-btn" data-outcome="unreachable">Sin cobertura</button>
+                  <button type="button" class="outcome-btn" data-outcome="refused">Rechaza</button>
+                  <button type="button" class="outcome-btn" data-outcome="wrong">Equivocado</button>
                 </div>
 
                 <div id="reschedule-box" class="reschedule-box" hidden>
@@ -281,18 +297,18 @@
                 </div>
 
                 <div class="field" style="margin-top:12px;">
-                  <label for="cati-notes">Observaciones de la llamada</label>
-                  <textarea id="cati-notes" rows="3" placeholder="Ej. Confirmó barrio, pidió llamar en la tarde, etc."></textarea>
+                  <label for="cati-notes">Observaciones</label>
+                  <textarea id="cati-notes" rows="3" placeholder="Notas breves de la llamada..."></textarea>
                 </div>
 
                 <div class="outcome-actions">
                   <button id="btn-save-call" class="btn btn-primary w-full" disabled>Guardar y siguiente contacto</button>
-                  <button id="btn-release-contact" class="btn btn-ghost-sm w-full">Liberar contacto sin guardar</button>
+                  <button id="btn-release-contact" class="btn btn-ghost-sm w-full">Liberar sin guardar</button>
                 </div>
               </div>
 
               <div class="card" id="cati-history-card">
-                <h4>Historial previo de este contacto</h4>
+                <h4>Historial de este contacto</h4>
                 <div id="cati-contact-history" class="mini-history"></div>
               </div>
             </div>
@@ -339,8 +355,8 @@
                     <th>Territorio</th>
                     <th>Celular</th>
                     <th>Estado</th>
-                    <th>Intentos</th>
-                    <th>Último op.</th>
+                    <th class="num">Int.</th>
+                    <th>Operador</th>
                     <th>Acción</th>
                   </tr>
                 </thead>
@@ -389,13 +405,13 @@
         <section id="view-admin" class="view" hidden>
           <div class="grid-2col">
             <div class="card">
-              <h3>Equipo de Operadores (Kobo `codencu` y accesos)</h3>
-              <p class="muted" style="margin-bottom:12px;">Personaliza el nombre real de cada operador, su código de encuestador Kobo y su contraseña.</p>
+              <h3>Equipo de Operadores y Supervisión</h3>
+              <p class="muted" style="margin-bottom:14px;">Los operadores ingresan sin contraseña. Solo la supervisión requiere clave.</p>
               <div id="admin-team-list" class="team-list"></div>
             </div>
 
             <div class="card">
-              <h3>Parámetros de Campaña & Respaldos</h3>
+              <h3>Parámetros de Campaña y Respaldos</h3>
               <form id="admin-settings-form" class="settings-form">
                 <div class="field">
                   <label>URL Formulario Kobo</label>
@@ -417,11 +433,11 @@
                 </div>
                 <div class="grid-2col-sm">
                   <div class="field">
-                    <label>Alerta amarilla (min)</label>
+                    <label>Atención inactividad (min)</label>
                     <input id="set-warn-min" type="number" min="5" max="120" />
                   </div>
                   <div class="field">
-                    <label>Alerta roja (min)</label>
+                    <label>Alerta inactividad (min)</label>
                     <input id="set-alert-min" type="number" min="10" max="240" />
                   </div>
                 </div>
@@ -435,18 +451,18 @@
             </div>
 
             <div class="card">
-              <h3>Importar nuevo lote de contactos (.xlsx)</h3>
-              <p class="muted" style="margin-bottom:10px;">Deduplica automáticamente contra la base actual en SQLite y conserva el historial intacto.</p>
+              <h3>Importar nuevo lote (.xlsx)</h3>
+              <p class="muted" style="margin-bottom:12px;">Deduplica automáticamente contra la base actual en SQLite y conserva el historial.</p>
               <form id="import-form" class="upload-row">
                 <input id="import-file" type="file" accept=".xlsx" required />
-                <button type="submit" class="btn btn-secondary btn-sm">Importar lote</button>
+                <button type="submit" class="btn btn-outline btn-sm">Importar lote</button>
               </form>
               <div id="import-result" class="result-box" hidden></div>
             </div>
 
             <div class="card">
-              <h3>Conciliar exportación de KoboToolbox (.xlsx)</h3>
-              <p class="muted" style="margin-bottom:10px;">Sube el Excel descargado de Kobo para cruzar encuestas válidas contra efectivas del Call Center.</p>
+              <h3>Conciliar exportación de Kobo (.xlsx)</h3>
+              <p class="muted" style="margin-bottom:12px;">Cruza encuestas válidas descargadas de Kobo contra efectivas del Call Center.</p>
               <form id="reconcile-form" class="upload-row">
                 <input id="reconcile-file" type="file" accept=".xlsx" required />
                 <button type="submit" class="btn btn-primary btn-sm">Cruzar con Kobo</button>
@@ -458,6 +474,6 @@
       </main>
     </div>
 
-    <script src="/app.js?v=2"></script>
+    <script src="/app.js?v=3"></script>
   </body>
 </html>

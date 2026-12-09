@@ -86,6 +86,48 @@ function logoutLocal() {
   clearInterval(state.timerInterval);
   document.getElementById('app-shell').hidden = true;
   document.getElementById('login-screen').hidden = false;
+  loadPublicOperators();
+}
+
+async function loadPublicOperators() {
+  const grid = document.getElementById('login-operators-grid');
+  try {
+    const data = await api('/api/auth/public-operators');
+    grid.innerHTML = data.operators
+      .map(
+        (op) => `
+        <button type="button" class="op-entry-btn" data-op-user="${esc(op.username)}">
+          <div class="op-entry-avatar">${esc(op.initials)}</div>
+          <div class="op-entry-meta">
+            <strong>${esc(op.full_name)}</strong>
+            <span>Kobo #${op.kobo_code} · Ingreso directo</span>
+          </div>
+        </button>
+      `
+      )
+      .join('');
+
+    grid.querySelectorAll('.op-entry-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const errEl = document.getElementById('login-error');
+        errEl.hidden = true;
+        try {
+          const res = await api('/api/auth/login', {
+            method: 'POST',
+            body: { username: btn.dataset.opUser },
+          });
+          state.token = res.token;
+          sessionStorage.setItem('cs_oe2_token', res.token);
+          await bootstrap();
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.hidden = false;
+        }
+      });
+    });
+  } catch {
+    grid.innerHTML = '<div class="muted">No se pudieron cargar los operadores.</div>';
+  }
 }
 
 async function bootstrap() {
@@ -98,6 +140,7 @@ async function bootstrap() {
   } catch {
     document.getElementById('login-screen').hidden = false;
     document.getElementById('app-shell').hidden = true;
+    loadPublicOperators();
   }
 }
 
@@ -136,7 +179,7 @@ function switchView(view) {
     cati: ['Estación CATI', 'Cola inteligente, guion ProCohesión y encuesta Kobo pre-llenada'],
     contacts: ['Base de Contactos', 'Búsqueda y filtros sobre los 437 registros únicos'],
     history: ['Historial de Llamadas', 'Registro cronológico completo guardado en SQLite'],
-    admin: ['Gestión, Excel y Kobo', 'Equipo, parámetros de campaña, importación y conciliación Kobo'],
+    admin: ['Gestión y Kobo', 'Equipo, parámetros de campaña, importación y conciliación Kobo'],
   };
   const [t, sub] = titles[view] || ['Panel', ''];
   document.getElementById('view-title').textContent = t;
@@ -160,7 +203,7 @@ async function loadDashboard() {
 
     document.getElementById('sidebar-progress-text').textContent = `${s.effective} de ${s.total} efectivas (${pct}%)`;
     document.getElementById('sidebar-progress-bar').style.width = `${Math.min(100, Number(pct))}%`;
-    document.getElementById('dash-thresholds').textContent = `Alerta inactividad: ${data.thresholds.warnMin}m amarillo · ${data.thresholds.alertMin}m rojo`;
+    document.getElementById('dash-thresholds').textContent = `Umbrales: ${data.thresholds.warnMin}m atención · ${data.thresholds.alertMin}m alerta`;
 
     document.getElementById('dash-kpis').innerHTML = `
       <div class="kpi-card"><span>Base Única</span><strong>${s.total}</strong><small>${s.sharedPhone} tel. compartido</small></div>
@@ -173,6 +216,14 @@ async function loadDashboard() {
     document.getElementById('dash-operators').innerHTML = data.operators
       .map((op) => {
         const cls = op.healthStatus === 'offline' ? '' : `state-${op.healthStatus}`;
+        const dotCls =
+          op.healthStatus === 'ok'
+            ? 'dot-ok'
+            : op.healthStatus === 'warn'
+            ? 'dot-warn'
+            : op.healthStatus === 'alert'
+            ? 'dot-alert'
+            : 'dot-off';
         const badge = !op.activeShift
           ? 'Fuera de jornada'
           : op.idleMinutes === 0
@@ -185,10 +236,16 @@ async function loadDashboard() {
                 <strong>${esc(op.full_name)}</strong>
                 <span class="muted"> · Kobo #${op.kobo_code}</span>
               </div>
-              <span class="op-pill">${badge}</span>
+              <span class="op-status-text"><span class="status-dot-sm ${dotCls}"></span> ${badge}</span>
             </div>
             <div class="muted">
-              ${op.lockedContact ? `En llamada: <strong>${esc(op.lockedContact.id)} · ${esc(op.lockedContact.participante)}</strong> (${esc(op.lockedContact.canton)})` : op.activeShift ? 'Sin contacto tomado actualmente' : 'Sin turno abierto'}
+              ${
+                op.lockedContact
+                  ? `En llamada: <strong>${esc(op.lockedContact.id)} · ${esc(op.lockedContact.participante)}</strong> (${esc(op.lockedContact.canton)})`
+                  : op.activeShift
+                  ? 'Sin contacto tomado actualmente'
+                  : 'Sin turno abierto'
+              }
             </div>
             <div class="op-metrics">
               <div><span class="muted">Hoy</span><strong>${op.callsToday}</strong></div>
@@ -205,16 +262,21 @@ async function loadDashboard() {
     tbody.innerHTML = data.territory
       .map((t) => {
         const av = t.total > 0 ? Math.round((t.effective / t.total) * 100) : 0;
-        const warn = t.estado_kobo !== 'Válido en Kobo' ? ' <span title="Revisar en Kobo">⚠</span>' : '';
+        const warn = t.estado_kobo !== 'Válido en Kobo' ? ' <span class="muted" title="Revisar en Kobo">(Kobo)</span>' : '';
         return `
           <tr>
             <td>${esc(t.provincia)}</td>
             <td><strong>${esc(t.canton)}</strong>${warn}</td>
-            <td>${t.total}</td>
-            <td>${t.uncalled}</td>
-            <td>${t.followUp}</td>
-            <td><strong>${t.effective}</strong></td>
-            <td>${av}%</td>
+            <td class="num">${t.total}</td>
+            <td class="num">${t.uncalled}</td>
+            <td class="num">${t.followUp}</td>
+            <td class="num"><strong>${t.effective}</strong></td>
+            <td>
+              <div class="mini-bar-wrap">
+                <div class="mini-bar"><span style="width:${av}%"></span></div>
+                <span class="mono" style="font-size:11px;">${av}%</span>
+              </div>
+            </td>
             <td><button class="btn btn-outline btn-xs" data-jump-prov="${esc(t.provincia)}" data-jump-canton="${esc(t.canton)}">Ver</button></td>
           </tr>
         `;
@@ -297,19 +359,25 @@ function renderCati() {
   const c = state.activeContact;
 
   document.getElementById('cati-badges').innerHTML = `
-    <span class="badge-pill">${esc(c.id)}</span>
-    <span class="badge-pill">${esc(c.fase || 'OE2')}</span>
-    <span class="badge-pill">Intentos: ${c.attempts}</span>
+    <span class="mono">${esc(c.id)}</span>
+    <span>·</span>
+    <span>${esc(c.fase || 'OE2')}</span>
+    <span>·</span>
+    <span>Intentos: ${c.attempts}</span>
   `;
   document.getElementById('cati-name').textContent = c.participante;
   document.getElementById('cati-terr').textContent = `${c.provincia || '—'} · ${c.canton || '(Sin cantón)'} · ${c.barrio || '(Barrio por confirmar)'}`;
 
   const alerts = [];
   if (c.tel_compartido) {
-    alerts.push(`<div class="alert-banner alert-warn">⚠ <strong>Teléfono compartido:</strong> este número también pertenece a <strong>${esc(c.tel_compartido_con || 'otro participante')}</strong>. Confirma que estás hablando con <strong>${esc(c.participante)}</strong> antes de iniciar.</div>`);
+    alerts.push(
+      `<div class="alert-banner alert-warn"><strong>Teléfono compartido:</strong> este número también pertenece a <strong>${esc(c.tel_compartido_con || 'otro participante')}</strong>. Confirma que estás hablando con <strong>${esc(c.participante)}</strong> antes de iniciar.</div>`
+    );
   }
   if (c.estado_kobo !== 'Válido en Kobo') {
-    alerts.push(`<div class="alert-banner alert-danger">⚠ <strong>Alerta Kobo (${esc(c.estado_kobo)}):</strong> confirma en llamada su cantón de residencia actual antes de abrir el formulario.</div>`);
+    alerts.push(
+      `<div class="alert-banner alert-danger"><strong>Alerta Kobo (${esc(c.estado_kobo)}):</strong> confirma en llamada su cantón de residencia actual antes de abrir el formulario.</div>`
+    );
   }
   document.getElementById('cati-alerts').innerHTML = alerts.join('');
 
@@ -329,7 +397,7 @@ function renderCati() {
 
   document.getElementById('cati-edit-canton').value = c.canton || '';
   document.getElementById('cati-edit-barrio').value = c.barrio || '';
-  document.getElementById('cati-course').textContent = `Curso/Taller: ${c.curso || 'No especificado'}`;
+  document.getElementById('cati-course').textContent = `Curso/Taller de referencia: ${c.curso || 'No especificado'}`;
 
   document.getElementById('cati-script-greeting').textContent = c.script.greeting;
   document.getElementById('cati-script-intro').textContent = c.script.intro;
@@ -450,12 +518,12 @@ async function loadContacts() {
             <td class="mono"><strong>${esc(c.id)}</strong></td>
             <td>
               <strong>${esc(c.participante)}</strong>
-              ${c.tel_compartido ? ' <span class="badge-pill" title="Teléfono compartido">Compartido</span>' : ''}
+              ${c.tel_compartido ? '<div class="muted">Teléfono compartido</div>' : ''}
             </td>
             <td>${esc(c.provincia)} · ${esc(c.canton || '—')}<div class="muted">${esc(c.barrio || 'Sin barrio')}</div></td>
             <td class="mono">${esc(c.celular)}</td>
-            <td><span class="status-badge st-${esc(c.status)}">${esc(OUTCOME_LABELS[c.status] || c.status)}</span></td>
-            <td>${c.attempts}</td>
+            <td><span class="status-label st-${esc(c.status)}">${esc(OUTCOME_LABELS[c.status] || c.status)}</span></td>
+            <td class="num">${c.attempts}</td>
             <td>${esc(c.last_operator || '—')}</td>
             <td>${actionBtn}</td>
           </tr>
@@ -502,7 +570,7 @@ async function loadHistory() {
           <td>${esc(h.provincia)} · ${esc(h.canton || '—')}</td>
           <td>${esc(h.operator_name)}</td>
           <td>#${h.attempt_number}</td>
-          <td><span class="status-badge st-${esc(h.outcome)}">${esc(OUTCOME_LABELS[h.outcome] || h.outcome)}</span></td>
+          <td><span class="status-label st-${esc(h.outcome)}">${esc(OUTCOME_LABELS[h.outcome] || h.outcome)}</span></td>
           <td>${esc(h.notes || '')}</td>
         </tr>
       `
@@ -521,24 +589,25 @@ async function loadAdmin() {
     const [teamData, setData] = await Promise.all([api('/api/team'), api('/api/settings')]);
     const list = document.getElementById('admin-team-list');
     list.innerHTML = teamData.users
-      .map(
-        (u) => `
+      .map((u) => {
+        const isSup = u.role === 'supervisor';
+        return `
         <div class="team-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>${esc(u.username)} (${esc(u.role)})</strong>
+            <strong>${esc(u.username)} · ${isSup ? 'Supervisión' : 'Operador (sin clave)'}</strong>
             <span class="muted">Último acceso: ${fmtDate(u.last_seen_at)}</span>
           </div>
-          <div class="grid-3col">
+          <div class="${isSup ? 'grid-3col' : 'grid-2col-sm'}">
             <input type="text" class="input-xs" data-u-name="${esc(u.username)}" value="${esc(u.full_name)}" placeholder="Nombre completo" />
             <input type="number" class="input-xs" data-u-code="${esc(u.username)}" value="${u.kobo_code}" placeholder="Código Kobo" />
-            <input type="password" class="input-xs" data-u-pass="${esc(u.username)}" placeholder="Nueva clave (opcional)" />
+            ${isSup ? `<input type="password" class="input-xs" data-u-pass="${esc(u.username)}" placeholder="Nueva clave supervisión" />` : ''}
           </div>
           <div>
-            <button class="btn btn-outline btn-xs" data-save-user="${esc(u.username)}">Actualizar usuario</button>
+            <button class="btn btn-outline btn-xs" data-save-user="${esc(u.username)}">Actualizar</button>
           </div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
 
     list.querySelectorAll('button[data-save-user]').forEach((b) => {
@@ -546,7 +615,8 @@ async function loadAdmin() {
         const un = b.dataset.saveUser;
         const full_name = list.querySelector(`[data-u-name="${un}"]`).value;
         const kobo_code = list.querySelector(`[data-u-code="${un}"]`).value;
-        const password = list.querySelector(`[data-u-pass="${un}"]`).value;
+        const passInput = list.querySelector(`[data-u-pass="${un}"]`);
+        const password = passInput ? passInput.value : '';
         try {
           await api(`/api/team/${encodeURIComponent(un)}`, {
             method: 'PATCH',
@@ -575,16 +645,19 @@ async function loadAdmin() {
 // ============================================================
 // EVENT LISTENERS
 // ============================================================
-document.getElementById('login-form').addEventListener('submit', async (e) => {
+document.getElementById('supervisor-login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const errEl = document.getElementById('login-error');
   errEl.hidden = true;
   try {
-    const username = document.getElementById('login-user').value.trim();
-    const password = document.getElementById('login-pass').value;
-    const res = await api('/api/auth/login', { method: 'POST', body: { username, password } });
+    const password = document.getElementById('sup-pass').value;
+    const res = await api('/api/auth/login', {
+      method: 'POST',
+      body: { username: 'supervisor', password },
+    });
     state.token = res.token;
     sessionStorage.setItem('cs_oe2_token', res.token);
+    document.getElementById('sup-pass').value = '';
     await bootstrap();
   } catch (err) {
     errEl.textContent = err.message;
@@ -756,7 +829,7 @@ document.getElementById('import-form').addEventListener('submit', async (e) => {
     const s = res.summary;
     const box = document.getElementById('import-result');
     box.hidden = false;
-    box.innerHTML = `<strong>Importación completada:</strong> ${s.inserted} nuevos · ${s.mergedExisting} fusionados con existentes · ${s.sharedPhoneFlagged} marcados con tel. compartido · ${s.skipped} omitidos.`;
+    box.innerHTML = `<strong>Importación completada:</strong> ${s.inserted} nuevos · ${s.mergedExisting} fusionados · ${s.sharedPhoneFlagged} tel. compartido · ${s.skipped} omitidos.`;
     toast('Lote importado');
   } catch (err) {
     toast(err.message, true);
