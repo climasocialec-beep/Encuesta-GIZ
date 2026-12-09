@@ -98,19 +98,8 @@ function logoutLocal() {
 
 async function loadPublicSummary() {
   const grid = document.getElementById('login-operators-grid');
-  const provBox = document.getElementById('login-live-provinces');
   try {
     const data = await api('/api/auth/public-summary');
-    provBox.innerHTML = data.provinces
-      .map(
-        (p) => `
-        <div class="prov-stat-card">
-          <span>${esc(p.provincia)}</span>
-          <strong>${p.total} <small style="font-size:11px;font-weight:400;color:#b4a7c0;">(${p.effective} efect.)</small></strong>
-        </div>
-      `
-      )
-      .join('');
 
     grid.innerHTML = data.operators
       .map(
@@ -202,6 +191,12 @@ function switchView(view) {
     admin: 'Gestión y Kobo',
   };
   document.getElementById('view-title').textContent = titles[view] || 'Panel';
+  const isSup = state.user?.role === 'supervisor';
+  const hideExtra = !isSup || view === 'cati';
+  const koboChip = document.getElementById('topbar-kobo-chip');
+  const expLink = document.querySelector('.topbar-actions a[href="/api/export/xlsx"]');
+  if (koboChip) koboChip.hidden = hideExtra;
+  if (expLink) expLink.hidden = hideExtra;
 
   if (view === 'dashboard') loadDashboard();
   if (view === 'cati') {
@@ -311,40 +306,16 @@ async function loadDashboard() {
     const data = await api('/api/dashboard');
     const s = data.summary;
     const q = data.quotas;
-    const pct = s.total > 0 ? ((s.effective / s.total) * 100).toFixed(1) : '0.0';
-
-    document.getElementById('sidebar-progress-text').textContent = `${s.effective} de ${s.total} efectivas (${pct}%)`;
-    document.getElementById('sidebar-progress-bar').style.width = `${Math.min(100, Number(pct))}%`;
-    document.getElementById('dash-thresholds').textContent = `Umbrales: ${data.thresholds.warnMin}m atención · ${data.thresholds.alertMin}m alerta`;
-    document.getElementById('hero-goal-text').textContent = `${q ? q.sixDaySummary.gestiones : s.totalCalls} / ${q ? q.sixDayQuota : 480}`;
-
-    // Barra segmentada
     const tot = Math.max(1, s.total);
-    const pEff = (s.effective / tot) * 100;
-    const pFol = (s.followUp / tot) * 100;
-    const pUnc = (s.uncalled / tot) * 100;
-    const pCls = (s.closedNonEff / tot) * 100;
+    const pendingTotal = (s.uncalled || 0) + (s.followUp || 0);
 
-    document.getElementById('dash-segmented-bar').innerHTML = `
-      <div class="seg-eff" style="width:${pEff}%" title="Efectivas: ${s.effective}"></div>
-      <div class="seg-fol" style="width:${pFol}%" title="Seguimiento: ${s.followUp}"></div>
-      <div class="seg-unc" style="width:${pUnc}%" title="Sin llamar: ${s.uncalled}"></div>
-      <div class="seg-cls" style="width:${pCls}%" title="Cerrados: ${s.closedNonEff}"></div>
-    `;
-    document.getElementById('dash-segmented-legend').innerHTML = `
-      <span class="legend-item"><span class="legend-dot seg-eff"></span>Efectivas: <strong>${s.effective}</strong></span>
-      <span class="legend-item"><span class="legend-dot seg-fol"></span>Seguimiento: <strong>${s.followUp}</strong></span>
-      <span class="legend-item"><span class="legend-dot seg-unc"></span>Sin llamar: <strong>${s.uncalled}</strong></span>
-      <span class="legend-item"><span class="legend-dot seg-cls"></span>Cerrados no efect.: <strong>${s.closedNonEff}</strong></span>
-    `;
-
-    document.getElementById('dash-kpis').innerHTML = `
-      <div class="kpi-card"><span>Base Única</span><strong>${s.total}</strong><small>${s.sharedPhone} tel. compartido</small></div>
-      <div class="kpi-card kpi-uncalled"><span>Sin Llamar</span><strong>${s.uncalled}</strong><small>Pendientes vírgenes</small></div>
-      <div class="kpi-card"><span>En Seguimiento</span><strong>${s.followUp}</strong><small>Reprogramados / reintentos</small></div>
-      <div class="kpi-card kpi-effective"><span>Efectivas</span><strong style="color:var(--cs-emerald)">${s.effective}</strong><small>${pct}% sobre lote activo</small></div>
-      <div class="kpi-card"><span>Gestiones</span><strong>${s.totalCalls}</strong><small>${s.outOfKobo} fuera de lista Kobo</small></div>
-    `;
+    document.getElementById('strip-total').textContent = s.total;
+    document.getElementById('strip-pending').textContent = pendingTotal;
+    document.getElementById('strip-effective').textContent = s.effective;
+    document.getElementById('strip-sixday').textContent = `${q ? q.sixDaySummary.gestiones : s.totalCalls} / ${q ? q.sixDayQuota : 480}`;
+    document.getElementById('strip-bar-eff').style.width = `${(s.effective / tot) * 100}%`;
+    document.getElementById('strip-bar-fol').style.width = `${(s.followUp / tot) * 100}%`;
+    document.getElementById('dash-thresholds').textContent = `Umbrales: ${data.thresholds.warnMin}m atención · ${data.thresholds.alertMin}m alerta`;
 
     // Monitor de operadores con botón Cerrar turno y cuotas
     document.getElementById('dash-operators').innerHTML = data.operators
@@ -402,7 +373,6 @@ async function loadDashboard() {
               <div class="progress-track"><span style="width:${dayPct}%"></span></div>
             </div>
             <div class="op-metrics">
-              <div><span class="muted">Hoy</span><strong>${op.callsToday}/${op.dailyQuota}</strong></div>
               <div><span class="muted">Efect. hoy</span><strong style="color:var(--cs-emerald)">${op.effectiveToday}</strong></div>
               <div><span class="muted">Ritmo</span><strong>${op.callsPerHour}/h</strong></div>
               <div><span class="muted">Acum. efect.</span><strong>${op.effectiveCalls}</strong></div>
@@ -426,22 +396,20 @@ async function loadDashboard() {
       });
     });
 
-    // Barras apiladas por provincia
+    // Barras compactas por provincia
     const provContainer = document.getElementById('dash-province-bars');
     provContainer.innerHTML = data.provinces
       .map((p) => {
         const t = Math.max(1, p.total);
         return `
-          <div class="prov-bar-row" data-prov-jump="${esc(p.provincia)}">
-            <div class="prov-bar-head">
+          <div class="prov-bar-chip" data-prov-jump="${esc(p.provincia)}" style="cursor:pointer;">
+            <div class="prov-top">
               <strong>${esc(p.provincia)}</strong>
-              <span class="mono muted">${p.effective} efect. / ${p.total} total</span>
+              <span class="mono muted">${p.effective}/${p.total}</span>
             </div>
             <div class="prov-bar-track">
               <div class="seg-eff" style="width:${(p.effective / t) * 100}%"></div>
               <div class="seg-fol" style="width:${(p.followUp / t) * 100}%"></div>
-              <div class="seg-unc" style="width:${(p.uncalled / t) * 100}%"></div>
-              <div class="seg-cls" style="width:${(p.closedNonEff / t) * 100}%"></div>
             </div>
           </div>
         `;
@@ -455,9 +423,6 @@ async function loadDashboard() {
         switchView('contacts');
       });
     });
-
-    // Donut SVG
-    renderDonutChart(data.statusBreakdown || {}, s.total);
 
     // Tabla territorial
     const tbody = document.querySelector('#dash-territory-table tbody');
@@ -572,9 +537,6 @@ async function loadQueueOverview() {
     if (dayValEl) dayValEl.textContent = `${data.todayCallsCount} / ${data.dailyQuota}`;
     if (leftValEl) leftValEl.textContent = data.assignedRemaining;
 
-    const dailyPct = data.dailyQuota > 0 ? Math.min(100, Math.round((data.todayCallsCount / data.dailyQuota) * 100)) : 0;
-    const barEl = document.getElementById('cati-daily-bar');
-    if (barEl) barEl.style.width = `${dailyPct}%`;
     document.getElementById('tray-resched-count').textContent = data.rescheduled.length;
     document.getElementById('tray-upcoming-count').textContent = data.upcoming.length;
     document.getElementById('tray-today-count').textContent = data.todayLogs.length;
@@ -645,14 +607,14 @@ function renderCati() {
     lbl.textContent = `Jornada activa desde ${fmtDate(state.activeShift.started_at)}`;
     sub.textContent = `Operador: ${state.user.full_name} · Código Kobo #${state.user.kobo_code}`;
     btnShift.textContent = 'Cerrar jornada';
-    btnShift.className = 'btn btn-outline';
+    btnShift.className = 'btn btn-outline btn-sm';
     btnNext.hidden = false;
   } else {
     dot.classList.remove('active');
     lbl.textContent = 'Jornada no iniciada';
     sub.textContent = 'Inicia tu jornada para comenzar';
     btnShift.textContent = 'Iniciar jornada';
-    btnShift.className = 'btn btn-primary';
+    btnShift.className = 'btn btn-amber btn-sm';
     btnNext.hidden = true;
   }
 
@@ -660,7 +622,7 @@ function renderCati() {
   const workEl = document.getElementById('cati-workspace');
 
   if (!state.activeContact) {
-    emptyEl.hidden = false;
+    emptyEl.hidden = Boolean(state.activeShift);
     workEl.hidden = true;
     clearInterval(state.timerInterval);
     return;
@@ -1015,13 +977,27 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
 
 document.getElementById('btn-refresh').addEventListener('click', () => switchView(state.currentView));
 
-document.querySelectorAll('[data-dash-tab]').forEach((btn) => {
+document.querySelectorAll('[data-dash-panel]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-dash-tab]').forEach((b) => b.classList.remove('active'));
+    const target = btn.dataset.dashPanel;
+    document.querySelectorAll('[data-dash-panel]').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    const isResched = btn.dataset.dashTab === 'rescheduled';
-    document.getElementById('dash-rescheduled').hidden = !isResched;
-    document.getElementById('dash-recent-calls').hidden = isResched;
+    ['quotas', 'territory', 'activity'].forEach((p) => {
+      const el = document.getElementById(`dash-panel-${p}`);
+      if (el) el.hidden = p !== target;
+    });
+    const qCtrl = document.getElementById('dash-quotas-controls');
+    if (qCtrl) qCtrl.hidden = target !== 'quotas';
+  });
+});
+
+document.querySelectorAll('[data-cati-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const isResched = btn.dataset.catiTab === 'rescheduled';
+    document.querySelectorAll('[data-cati-tab]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tray-rescheduled').hidden = !isResched;
+    document.getElementById('tray-today').hidden = isResched;
   });
 });
 

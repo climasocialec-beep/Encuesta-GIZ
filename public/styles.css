@@ -19,23 +19,23 @@
   --cs-emerald: #0f8a65;
   --cs-emerald-soft: rgba(15, 138, 101, 0.12);
 
-  /* Superficies cálidas (Piedra Lino de fondo, Marfil en datos, Arena en paneles de acción) */
-  --bg-canvas: #dfd7c7;
-  --bg-surface: #fbf9f4;
-  --bg-subtle: #efe8da;
-  --bg-inset: #e4dccb;
+  /* Superficies cálidas y serenas (Piedra Lino suave, Marfil limpio, Arena tenue) */
+  --bg-canvas: #eeeadf;
+  --bg-surface: #fcfbf8;
+  --bg-subtle: #f3efe6;
+  --bg-inset: #e8e2d5;
 
   --text-main: #1f1428;
   --text-soft: #574963;
   --text-muted: #7c6f87;
 
-  --border: #cfc6b5;
-  --border-strong: #bfb39f;
+  --border: #dbd4c6;
+  --border-strong: #c9bfae;
 
   --radius-sm: 9px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --shadow-card: 0 4px 18px rgba(42, 24, 52, 0.06);
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-card: 0 2px 10px rgba(32, 16, 40, 0.04);
 
   --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -329,20 +329,22 @@ body {
    ============================================================ */
 .app-shell {
   display: grid;
-  grid-template-columns: 264px 1fr;
+  grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100vh;
 }
 
 .sidebar {
-  position: relative;
+  position: sticky;
+  top: 0;
+  height: 100vh;
   background: var(--cs-plum-night);
   color: #f5f1e8;
-  padding: 22px 16px;
+  padding: 18px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
-  overflow: hidden;
+  gap: 16px;
+  overflow-y: auto;
 }
 
 .sidebar::before {
@@ -406,7 +408,7 @@ body {
 }
 
 .nav-item.active {
-  background: linear-gradient(135deg, var(--cs-plum) 0%, var(--cs-coral) 100%);
+  background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
   font-weight: 600;
 }
@@ -464,17 +466,17 @@ body {
 }
 
 .sidebar-giz-badge {
-  background: #faf8f3;
+  background: #f3efe6;
   border-radius: var(--radius-sm);
-  padding: 9px 14px;
+  padding: 7px 12px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .sidebar-giz-badge img {
-  max-width: 158px;
-  max-height: 36px;
+  max-width: 142px;
+  max-height: 30px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -510,7 +512,8 @@ body {
    MAIN WORKSPACE
    ============================================================ */
 .main-area {
-  padding: 16px 24px;
+  min-width: 0;
+  padding: 18px 24px 36px;
   max-width: 1480px;
   width: 100%;
 }
@@ -1132,3 +1135,213 @@ input:focus, select:focus, textarea:focus {
 .tray-upcoming .card-header h3 { color: #244c5a; }
 .tray-today .card-header { background: #dff1ea; }
 .tray-today .card-header h3 { color: #0c6248; }
+
+/* ============================================================
+   V10 SIMPLIFICACIÓN VISUAL & CALMA EDITORIAL
+   ============================================================ */
+.btn-amber {
+  background: var(--cs-gold-bright);
+  color: #1f1428;
+  border: 1px solid #d48e00;
+  font-weight: 600;
+}
+.btn-amber:hover {
+  background: #e09600;
+  border-color: #c28100;
+}
+
+/* Resumen: tira ejecutiva compacta */
+.summary-strip {
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-stat span {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.summary-stat strong {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.summary-stat strong.accent-ok {
+  color: var(--cs-emerald);
+}
+
+.summary-progress {
+  margin-top: 12px;
+  height: 6px;
+  background: var(--bg-inset);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+
+.summary-progress .bar-eff {
+  display: block;
+  height: 100%;
+  background: var(--cs-emerald);
+  transition: width 0.25s ease;
+}
+
+.summary-progress .bar-fol {
+  display: block;
+  height: 100%;
+  background: var(--cs-gold-bright);
+  transition: width 0.25s ease;
+}
+
+/* Dashboard panel con 3 pestañas */
+.dash-tabs-card {
+  margin-top: 16px;
+}
+
+.dash-tabs-card .card-header {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dash-panel {
+  margin-top: 6px;
+}
+
+.prov-bars-inline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.prov-bar-chip {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.prov-bar-chip .prov-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+
+.grid-2col-clean {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.panel-subhead {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* Mi jornada: barra única equilibrada y 2 columnas */
+.shift-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+.shift-metrics {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.shift-metric {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  min-width: 104px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.shift-metric span {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.shift-metric strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.shift-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shift-notice {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-bottom: 14px;
+}
+
+.cati-queues-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .summary-metrics,
+  .prov-bars-inline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cati-queues-grid,
+  .grid-2col-clean {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: relative;
+    height: auto;
+  }
+}

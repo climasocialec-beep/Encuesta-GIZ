@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=9" />
+    <link rel="stylesheet" href="/styles.css?v=10" />
   </head>
   <body>
     <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
@@ -24,10 +24,6 @@
             <span class="showcase-eyebrow">PROCOHESIÓN · OE2</span>
             <h1>Encuesta de Cohesión Social</h1>
             <p>Manabí, Esmeraldas, Carchi e Imbabura</p>
-
-            <div id="login-live-provinces" class="showcase-provinces">
-              <div class="prov-stat-card"><span>Cargando base...</span><strong>—</strong></div>
-            </div>
           </div>
 
           <div class="showcase-bottom">
@@ -103,13 +99,6 @@
         </div>
 
         <div class="sidebar-bottom">
-          <div class="sidebar-campaign">
-            <div class="live-row"><span class="status-dot-sm dot-ok"></span> CAMPAÑA EN CURSO</div>
-            <strong>OE2 · Cohesión Social</strong>
-            <small id="sidebar-progress-text">Cargando avance...</small>
-            <div class="progress-track"><span id="sidebar-progress-bar" style="width: 0%"></span></div>
-          </div>
-
           <div class="sidebar-giz-badge">
             <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" />
           </div>
@@ -131,9 +120,9 @@
             <h2 id="view-title">Resumen</h2>
           </div>
           <div class="topbar-actions">
-            <span class="kobo-meta" id="topbar-kobo-chip">Kobo · DRaxxA3E</span>
+            <span class="kobo-meta" id="topbar-kobo-chip" data-supervisor-only="true">Kobo · DRaxxA3E</span>
             <button id="btn-refresh" class="btn btn-outline btn-sm">Actualizar</button>
-            <a href="/api/export/xlsx" class="btn btn-primary btn-sm">Exportar Excel</a>
+            <a href="/api/export/xlsx" class="btn btn-primary btn-sm" data-supervisor-only="true">Exportar Excel</a>
           </div>
         </header>
 
@@ -141,83 +130,74 @@
 
         <!-- VIEW: DASHBOARD -->
         <section id="view-dashboard" class="view" hidden>
-          <!-- Banner Ejecutivo -->
-          <div class="card campaign-hero" id="dash-campaign-hero">
-            <div class="campaign-hero-top">
-              <div>
-                <h3>Avance general</h3>
+          <!-- 1. Resumen compacto -->
+          <div class="card summary-strip">
+            <div class="summary-metrics">
+              <div class="summary-stat">
+                <span>Base Única</span>
+                <strong class="mono" id="strip-total">0</strong>
               </div>
-              <div class="hero-goal-box">
-                <span class="muted">Plan 6 días (gestiones)</span>
-                <strong class="mono" id="hero-goal-text">0 / 480</strong>
+              <div class="summary-stat">
+                <span>Por llamar</span>
+                <strong class="mono" id="strip-pending">0</strong>
+              </div>
+              <div class="summary-stat">
+                <span>Efectivas</span>
+                <strong class="mono accent-ok" id="strip-effective">0</strong>
+              </div>
+              <div class="summary-stat">
+                <span>Plan 6 días</span>
+                <strong class="mono" id="strip-sixday">0 / 480</strong>
               </div>
             </div>
-            <div class="segmented-bar" id="dash-segmented-bar"></div>
-            <div class="segmented-legend" id="dash-segmented-legend"></div>
+            <div class="summary-progress">
+              <span class="bar-eff" id="strip-bar-eff" style="width: 0%"></span>
+              <span class="bar-fol" id="strip-bar-fol" style="width: 0%"></span>
+            </div>
           </div>
 
-          <!-- 5 KPIs -->
-          <div class="kpi-grid" id="dash-kpis"></div>
-
-          <!-- Monitor de Operadores -->
+          <!-- 2. Operadores -->
           <div class="section-block">
             <div class="section-header">
-              <h3>Monitor en vivo de operadores</h3>
+              <h3>Operadores</h3>
               <span class="muted" id="dash-thresholds">Umbrales: 15m atención · 30m alerta</span>
             </div>
             <div class="operator-grid" id="dash-operators"></div>
           </div>
 
-          <!-- Control Horario y Cuotas -->
-          <div class="card section-block" id="dash-quotas-card">
+          <!-- 3. Panel con pestañas -->
+          <div class="card dash-tabs-card">
             <div class="card-header">
-              <div>
-                <h3>Control Horario y Cuotas</h3>
-                <span class="muted" id="quota-six-day-summary">Plan 6 días: 0 / 480 gestiones</span>
+              <div class="tab-switch">
+                <button type="button" class="tab-btn active" data-dash-panel="quotas">Control Horario</button>
+                <button type="button" class="tab-btn" data-dash-panel="territory">Territorio</button>
+                <button type="button" class="tab-btn" data-dash-panel="activity">Reprogramados y Actividad</button>
               </div>
-              <div class="quota-controls">
+              <div class="quota-controls" id="dash-quotas-controls">
+                <span class="muted" id="quota-six-day-summary">0 / 480 gestiones</span>
                 <input type="date" id="quota-date-picker" class="input-sm" />
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table quota-table" id="dash-quotas-table">
-                <thead>
-                  <tr>
-                    <th>Horario</th>
-                    <th class="num">Operador 1 (5/h)</th>
-                    <th class="num">Operador 2 (5/h)</th>
-                    <th class="num">Equipo (10/h)</th>
-                    <th class="num">Efectivas</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
 
-          <!-- Analítica Visual: Barras por Provincia + Donut SVG -->
-          <div class="grid-analytics">
-            <div class="card">
-              <div class="card-header">
-                <h3>Avance por Provincia</h3>
+            <div id="dash-panel-quotas" class="dash-panel">
+              <div class="table-wrap">
+                <table class="data-table quota-table" id="dash-quotas-table">
+                  <thead>
+                    <tr>
+                      <th>Horario</th>
+                      <th class="num">Operador 1 (5/h)</th>
+                      <th class="num">Operador 2 (5/h)</th>
+                      <th class="num">Equipo (10/h)</th>
+                      <th class="num">Efectivas</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
               </div>
-              <div id="dash-province-bars" class="prov-bars-list"></div>
             </div>
 
-            <div class="card">
-              <div class="card-header">
-                <h3>Distribución de la Base</h3>
-              </div>
-              <div id="dash-donut-wrap" class="donut-wrap"></div>
-            </div>
-          </div>
-
-          <!-- Matriz Territorial + Bandeja con Pestañas -->
-          <div class="grid-2col">
-            <div class="card">
-              <div class="card-header">
-                <h3>Matriz Territorial</h3>
-              </div>
+            <div id="dash-panel-territory" class="dash-panel" hidden>
+              <div id="dash-province-bars" class="prov-bars-inline"></div>
               <div class="table-wrap">
                 <table class="data-table" id="dash-territory-table">
                   <thead>
@@ -237,15 +217,17 @@
               </div>
             </div>
 
-            <div class="card">
-              <div class="card-header">
-                <div class="tab-switch">
-                  <button type="button" class="tab-btn active" data-dash-tab="rescheduled">Reprogramados</button>
-                  <button type="button" class="tab-btn" data-dash-tab="recent">Actividad reciente</button>
+            <div id="dash-panel-activity" class="dash-panel" hidden>
+              <div class="grid-2col-clean">
+                <div>
+                  <h4 class="panel-subhead">Reprogramados</h4>
+                  <div id="dash-rescheduled" class="rescheduled-list"></div>
+                </div>
+                <div>
+                  <h4 class="panel-subhead">Actividad reciente</h4>
+                  <div id="dash-recent-calls" class="rescheduled-list"></div>
                 </div>
               </div>
-              <div id="dash-rescheduled" class="rescheduled-list"></div>
-              <div id="dash-recent-calls" class="rescheduled-list" hidden></div>
             </div>
           </div>
         </section>
@@ -268,7 +250,6 @@
               <div class="shift-metric">
                 <span>Meta de hoy</span>
                 <strong class="mono" id="cati-stat-day-val">0 / 40</strong>
-                <div class="progress-track quota-track"><span id="cati-daily-bar" style="width: 0%"></span></div>
               </div>
               <div class="shift-metric">
                 <span>Por llamar</span>
@@ -286,14 +267,13 @@
               <select id="cati-filter-canton" class="input-sm">
                 <option value="">Todos los cantones</option>
               </select>
-              <button id="btn-shift-toggle" class="btn btn-primary btn-sm">Iniciar jornada</button>
-              <button id="btn-next-contact" class="btn btn-teal btn-sm" hidden>Siguiente contacto</button>
+              <button id="btn-shift-toggle" class="btn btn-amber btn-sm">Iniciar jornada</button>
+              <button id="btn-next-contact" class="btn btn-amber btn-sm" hidden>Siguiente contacto</button>
             </div>
           </div>
 
-          <div id="cati-empty" class="card empty-state">
-            <h3>Sin contacto activo</h3>
-            <p>Presiona <strong>Siguiente contacto</strong> o elige uno en las bandejas de abajo.</p>
+          <div id="cati-empty" class="shift-notice" hidden>
+            Inicia tu jornada para habilitar el siguiente contacto o selecciona uno de la lista inferior.
           </div>
 
           <div id="cati-workspace" class="cati-grid" hidden>
@@ -392,30 +372,25 @@
             </div>
           </div>
 
-          <!-- 3 BANDEJAS OPERATIVAS -->
-          <div class="cati-trays-grid">
-            <div class="card tray-card tray-resched">
+          <!-- 2 COLUMNAS EQUILIBRADAS -->
+          <div class="cati-queues-grid">
+            <div class="card">
               <div class="card-header">
-                <h3>Reprogramados</h3>
-                <span class="muted" id="tray-resched-count">0</span>
-              </div>
-              <div id="tray-rescheduled" class="tray-list"></div>
-            </div>
-
-            <div class="card tray-card tray-upcoming">
-              <div class="card-header">
-                <h3>Próximos en cola</h3>
-                <span class="muted" id="tray-upcoming-count">0</span>
+                <h3>Próximos contactos</h3>
+                <span class="muted mono" id="tray-upcoming-count">0</span>
               </div>
               <div id="tray-upcoming" class="tray-list"></div>
             </div>
 
-            <div class="card tray-card tray-today">
+            <div class="card">
               <div class="card-header">
-                <h3>Mis gestiones de hoy</h3>
-                <span class="muted" id="tray-today-count">0</span>
+                <div class="tab-switch">
+                  <button type="button" class="tab-btn active" data-cati-tab="rescheduled">Reprogramados (<span id="tray-resched-count">0</span>)</button>
+                  <button type="button" class="tab-btn" data-cati-tab="today">Hoy (<span id="tray-today-count">0</span>)</button>
+                </div>
               </div>
-              <div id="tray-today" class="tray-list"></div>
+              <div id="tray-rescheduled" class="tray-list"></div>
+              <div id="tray-today" class="tray-list" hidden></div>
             </div>
           </div>
         </section>

@@ -104,9 +104,15 @@ function buildQuotasReport(targetDateStr) {
     }
   }
 
+  const hasShiftOnDate = db
+    .prepare('SELECT started_at FROM shifts')
+    .all()
+    .some((s) => getEcDateTime(new Date(s.started_at)).dateStr === dateStr);
+  const dateWasWorked = (dailyMap.get(dateStr)?.gestiones || 0) > 0 || hasShiftOnDate;
+
   const slotStatus = (gestiones, hour) => {
     if (gestiones >= hourlyQuota) return 'met';
-    if (isPastDate || (isToday && hour < nowEc.hour)) return 'behind';
+    if (dateWasWorked && (isPastDate || (isToday && hour < nowEc.hour))) return 'behind';
     if (isToday && hour === nowEc.hour) return 'in_progress';
     return 'upcoming';
   };
@@ -742,11 +748,20 @@ app.get('/api/queue/overview', requireAuth, (req, res) => {
   const currentHourCalls = currentSlot ? (currentSlot[opSlotKey]?.gestiones || 0) : 0;
   const todayDayCalls = quotas.dailyTotals[opSlotKey]?.gestiones || 0;
   const todayDayEff = quotas.dailyTotals[opSlotKey]?.efectivas || 0;
-  const assignedInfo = quotas.assignedSummary[req.user.username] || {
-    assignedTotal: 0,
-    assignedRemaining: 0,
-    territoryLabel: 'Toda la base',
-  };
+  let assignedInfo = quotas.assignedSummary[req.user.username];
+  if (!assignedInfo) {
+    const supTotals = db.prepare(`
+      SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status NOT IN ('effective', 'refused', 'wrong', 'discarded') THEN 1 ELSE 0 END) AS remaining
+      FROM contacts
+    `).get();
+    assignedInfo = {
+      assignedTotal: supTotals?.total || 0,
+      assignedRemaining: supTotals?.remaining || 0,
+      territoryLabel: 'Toda la base',
+    };
+  }
   const assignedProvinces = isOp
     ? db.prepare("SELECT DISTINCT provincia FROM contacts WHERE assigned_to = ? AND provincia != '' ORDER BY provincia").all(req.user.username).map((r) => r.provincia)
     : ['Manabí', 'Esmeraldas', 'Imbabura', 'Carchi'];
