@@ -1160,6 +1160,38 @@ app.get('/api/backup/sqlite', requireAuth, requireSupervisor, (_req, res) => {
   res.download(dbPath, `procohesion_oe2_${dateTag}.sqlite`);
 });
 
+app.post('/api/admin/reset-campaign', requireAuth, requireSupervisor, (req, res) => {
+  if (!req.body || req.body.confirm !== 'LIMPIAR_BASE') {
+    return res.status(400).json({ error: 'Confirmación requerida: { "confirm": "LIMPIAR_BASE" }' });
+  }
+  const nowIso = new Date().toISOString();
+  const contacts = withTransaction(() => {
+    db.prepare('DELETE FROM call_logs').run();
+    db.prepare('DELETE FROM shifts').run();
+    try {
+      db.prepare("DELETE FROM sqlite_sequence WHERE name IN ('call_logs', 'shifts')").run();
+    } catch (_) {}
+    db.prepare(`
+      UPDATE contacts
+      SET status = 'pending',
+          attempts = 0,
+          last_outcome = NULL,
+          last_attempt_at = NULL,
+          last_operator = NULL,
+          rescheduled_for = NULL,
+          notes = NULL,
+          kobo_opened_at = NULL,
+          kobo_verified = 0,
+          locked_by = NULL,
+          locked_until = NULL,
+          updated_at = ?
+    `).run(nowIso);
+    return db.prepare('SELECT COUNT(*) AS n FROM contacts').get().n;
+  });
+  checkpointDatabase();
+  res.json({ ok: true, contacts, callLogs: 0, shifts: 0 });
+});
+
 // Fallback SPA
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
