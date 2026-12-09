@@ -93,6 +93,42 @@ app.get('/api/auth/public-operators', (_req, res) => {
   res.json({ operators });
 });
 
+app.get('/api/auth/public-summary', (_req, res) => {
+  const counts = db.prepare(`
+    SELECT
+      COUNT(*) AS total,
+      SUM(CASE WHEN status = 'effective' THEN 1 ELSE 0 END) AS effective,
+      SUM(CASE WHEN status = 'pending' AND attempts = 0 THEN 1 ELSE 0 END) AS uncalled
+    FROM contacts
+  `).get();
+
+  const provinces = db.prepare(`
+    SELECT
+      COALESCE(NULLIF(provincia, ''), 'Sin provincia') AS provincia,
+      COUNT(*) AS total,
+      SUM(CASE WHEN status = 'effective' THEN 1 ELSE 0 END) AS effective
+    FROM contacts
+    GROUP BY provincia
+    ORDER BY total DESC
+  `).all();
+
+  const operators = db.prepare(`
+    SELECT u.username, u.full_name, u.initials, u.kobo_code,
+      EXISTS(SELECT 1 FROM shifts s WHERE s.operator_username = u.username AND s.ended_at IS NULL) AS onShift
+    FROM users u
+    WHERE u.role = 'operator' AND u.active = 1
+    ORDER BY u.kobo_code ASC
+  `).all().map((o) => ({ ...o, onShift: Boolean(o.onShift) }));
+
+  res.json({
+    total: counts.total || 0,
+    effective: counts.effective || 0,
+    uncalled: counts.uncalled || 0,
+    provinces,
+    operators,
+  });
+});
+
 app.post('/api/auth/login', (req, res) => {
   const { username, password } = req.body || {};
   if (!username) {
@@ -267,11 +303,51 @@ app.get('/api/dashboard', requireAuth, (_req, res) => {
     LIMIT 25
   `).all();
 
+  // Agregado por provincia para barras apiladas
+  const provinces = db.prepare(`
+    SELECT
+      COALESCE(NULLIF(provincia, ''), '(Sin provincia)') AS provincia,
+      COUNT(*) AS total,
+      SUM(CASE WHEN status = 'pending' AND attempts = 0 THEN 1 ELSE 0 END) AS uncalled,
+      SUM(CASE WHEN status IN ('rescheduled', 'no-answer', 'unreachable') OR (status = 'pending' AND attempts > 0) THEN 1 ELSE 0 END) AS followUp,
+      SUM(CASE WHEN status = 'effective' THEN 1 ELSE 0 END) AS effective,
+      SUM(CASE WHEN status IN ('refused', 'wrong', 'discarded') THEN 1 ELSE 0 END) AS closedNonEff
+    FROM contacts
+    GROUP BY provincia
+    ORDER BY total DESC
+  `).all();
+
+  // Desglose por estado para Donut SVG
+  const statusBreakdown = db.prepare(`
+    SELECT
+      SUM(CASE WHEN status = 'pending' AND attempts = 0 THEN 1 ELSE 0 END) AS uncalled,
+      SUM(CASE WHEN status = 'effective' THEN 1 ELSE 0 END) AS effective,
+      SUM(CASE WHEN status = 'rescheduled' THEN 1 ELSE 0 END) AS rescheduled,
+      SUM(CASE WHEN status = 'no-answer' THEN 1 ELSE 0 END) AS noAnswer,
+      SUM(CASE WHEN status = 'unreachable' THEN 1 ELSE 0 END) AS unreachable,
+      SUM(CASE WHEN status = 'refused' THEN 1 ELSE 0 END) AS refused,
+      SUM(CASE WHEN status = 'wrong' THEN 1 ELSE 0 END) AS wrong,
+      SUM(CASE WHEN status = 'discarded' THEN 1 ELSE 0 END) AS discarded
+    FROM contacts
+  `).get();
+
+  // Actividad reciente
+  const recentCalls = db.prepare(`
+    SELECT l.id, l.contact_id, c.participante, c.provincia, c.canton, l.operator_name, l.outcome, l.notes, l.created_at
+    FROM call_logs l
+    JOIN contacts c ON c.id = l.contact_id
+    ORDER BY l.id DESC
+    LIMIT 10
+  `).all();
+
   res.json({
     summary: { ...summary, totalCalls, goal: Number(settings.campaign_goal || 2500) },
+    provinces,
+    statusBreakdown,
     territory,
     operators: operatorCards,
     rescheduled,
+    recentCalls,
     thresholds: { warnMin, alertMin },
   });
 });
@@ -421,6 +497,61 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
 app.post('/api/queue/release', requireAuth, (req, res) => {
   db.prepare('UPDATE contacts SET locked_by = NULL, locked_until = NULL WHERE locked_by = ?').run(req.user.username);
   res.json({ ok: true });
+});
+
+app.get('/api/queue/overview', requireAuth, (req, res) => {
+  releaseExpiredLocks();
+  const { provincia, canton } = req.query;
+  const clauses = ["locked_by IS NULL", "status = 'pending'", 'attempts = 0'];
+  const params = [];
+  if (provincia) {
+    clauses.push('provincia = ?');
+    params.push(provincia);
+  }
+  if (canton) {
+    clauses.push('canton = ?');
+    params.push(canton);
+  }
+
+  const rescheduled = db.prepare(`
+    SELECT id, participante, provincia, canton, barrio, celular, rescheduled_for, notes
+    FROM contacts
+    WHERE status = 'rescheduled' AND (locked_by IS NULL OR locked_by = ?)
+    ORDER BY rescheduled_for ASC, id ASC
+    LIMIT 8
+  `).all(req.user.username);
+
+  const upcoming = db.prepare(`
+    SELECT id, participante, provincia, canton, barrio, celular, tel_compartido, estado_kobo
+    FROM contacts
+    WHERE ${clauses.join(' AND ')}
+    ORDER BY CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END, id ASC
+    LIMIT 6
+  `).all(...params);
+
+  const todayPrefix = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guayaquil' }).format(new Date());
+  const todayLogs = db.prepare(`
+    SELECT l.id, l.contact_id, c.participante, c.canton, l.outcome, l.notes, l.created_at
+    FROM call_logs l
+    JOIN contacts c ON c.id = l.contact_id
+    WHERE l.operator_username = ? AND substr(l.created_at, 1, 10) = ?
+    ORDER BY l.id DESC
+    LIMIT 10
+  `).all(req.user.username, todayPrefix);
+
+  const todayCounts = db.prepare(`
+    SELECT COUNT(*) AS calls, SUM(CASE WHEN outcome = 'effective' THEN 1 ELSE 0 END) AS eff
+    FROM call_logs
+    WHERE operator_username = ? AND substr(created_at, 1, 10) = ?
+  `).get(req.user.username, todayPrefix);
+
+  res.json({
+    rescheduled,
+    upcoming,
+    todayLogs,
+    todayCallsCount: todayCounts.calls || 0,
+    todayEffectiveCount: todayCounts.eff || 0,
+  });
 });
 
 app.post('/api/contacts/:id/lock', requireAuth, (req, res) => {

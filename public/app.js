@@ -5,6 +5,7 @@ const state = {
   activeContact: null,
   selectedOutcome: '',
   currentView: 'dashboard',
+  dashTab: 'rescheduled',
   timerInterval: null,
   contactLoadedAt: null,
   dashRefreshInterval: null,
@@ -36,6 +37,12 @@ function esc(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function fmtPhone(raw) {
+  const d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 10) return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+  return String(raw || '');
 }
 
 function fmtDate(iso) {
@@ -86,13 +93,25 @@ function logoutLocal() {
   clearInterval(state.timerInterval);
   document.getElementById('app-shell').hidden = true;
   document.getElementById('login-screen').hidden = false;
-  loadPublicOperators();
+  loadPublicSummary();
 }
 
-async function loadPublicOperators() {
+async function loadPublicSummary() {
   const grid = document.getElementById('login-operators-grid');
+  const provBox = document.getElementById('login-live-provinces');
   try {
-    const data = await api('/api/auth/public-operators');
+    const data = await api('/api/auth/public-summary');
+    provBox.innerHTML = data.provinces
+      .map(
+        (p) => `
+        <div class="prov-stat-card">
+          <span>${esc(p.provincia)}</span>
+          <strong>${p.total} <small style="font-size:11px;font-weight:400;color:#b4a7c0;">(${p.effective} efect.)</small></strong>
+        </div>
+      `
+      )
+      .join('');
+
     grid.innerHTML = data.operators
       .map(
         (op) => `
@@ -100,8 +119,9 @@ async function loadPublicOperators() {
           <div class="op-entry-avatar">${esc(op.initials)}</div>
           <div class="op-entry-meta">
             <strong>${esc(op.full_name)}</strong>
-            <span>Kobo #${op.kobo_code} · Ingreso directo</span>
+            <span>Código Kobo #${op.kobo_code} · ${op.onShift ? 'Turno activo' : 'Listo para iniciar'}</span>
           </div>
+          <span class="op-entry-arrow">Ingresar ›</span>
         </button>
       `
       )
@@ -140,7 +160,7 @@ async function bootstrap() {
   } catch {
     document.getElementById('login-screen').hidden = false;
     document.getElementById('app-shell').hidden = true;
-    loadPublicOperators();
+    loadPublicSummary();
   }
 }
 
@@ -175,7 +195,7 @@ function switchView(view) {
   });
 
   const titles = {
-    dashboard: ['Resumen y Monitor', 'Control territorial y seguimiento en tiempo real de operadores'],
+    dashboard: ['Resumen y Monitor', 'Control territorial, analítica y seguimiento en tiempo real'],
     cati: ['Estación CATI', 'Cola inteligente, guion ProCohesión y encuesta Kobo pre-llenada'],
     contacts: ['Base de Contactos', 'Búsqueda y filtros sobre los 437 registros únicos'],
     history: ['Historial de Llamadas', 'Registro cronológico completo guardado en SQLite'],
@@ -186,15 +206,62 @@ function switchView(view) {
   document.getElementById('view-subtitle').textContent = sub;
 
   if (view === 'dashboard') loadDashboard();
-  if (view === 'cati') renderCati();
+  if (view === 'cati') {
+    renderCati();
+    loadQueueOverview();
+  }
   if (view === 'contacts') loadContacts();
   if (view === 'history') loadHistory();
   if (view === 'admin') loadAdmin();
 }
 
 // ============================================================
-// DASHBOARD
+// DASHBOARD EDITORIAL + GRÁFICOS SVG
 // ============================================================
+function renderDonutChart(breakdown, total) {
+  const wrap = document.getElementById('dash-donut-wrap');
+  const segments = [
+    { label: 'Efectivas', value: breakdown.effective || 0, color: '#0f8a65' },
+    { label: 'En seguimiento', value: (breakdown.rescheduled || 0) + (breakdown.noAnswer || 0) + (breakdown.unreachable || 0), color: '#f0a200' },
+    { label: 'Sin llamar', value: breakdown.uncalled || 0, color: '#3b6d7f' },
+    { label: 'Cerrados no efect.', value: (breakdown.refused || 0) + (breakdown.wrong || 0) + (breakdown.discarded || 0), color: '#c23b49' },
+  ];
+  const r = 64;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+
+  const circles = segments
+    .filter((s) => s.value > 0 && total > 0)
+    .map((s) => {
+      const len = (s.value / total) * c;
+      const svgEl = `<circle cx="85" cy="85" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 85 85)" />`;
+      offset += len;
+      return svgEl;
+    })
+    .join('');
+
+  wrap.innerHTML = `
+    <svg viewBox="0 0 170 170" class="donut-svg">
+      <circle cx="85" cy="85" r="${r}" fill="none" stroke="#e5ded0" stroke-width="18" />
+      ${circles}
+      <text x="85" y="81" text-anchor="middle" font-size="24" font-weight="700" fill="#3e0f49">${total}</text>
+      <text x="85" y="100" text-anchor="middle" font-size="11" fill="#574963">contactos</text>
+    </svg>
+    <div class="donut-legend">
+      ${segments
+        .map((s) => {
+          const pct = total > 0 ? ((s.value / total) * 100).toFixed(1) : '0.0';
+          return `
+          <div class="donut-legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:${s.color}"></span>${s.label}</span>
+            <strong class="mono">${s.value} <span class="muted">(${pct}%)</span></strong>
+          </div>`;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
 async function loadDashboard() {
   try {
     const data = await api('/api/dashboard');
@@ -204,15 +271,37 @@ async function loadDashboard() {
     document.getElementById('sidebar-progress-text').textContent = `${s.effective} de ${s.total} efectivas (${pct}%)`;
     document.getElementById('sidebar-progress-bar').style.width = `${Math.min(100, Number(pct))}%`;
     document.getElementById('dash-thresholds').textContent = `Umbrales: ${data.thresholds.warnMin}m atención · ${data.thresholds.alertMin}m alerta`;
+    document.getElementById('hero-goal-text').textContent = `${s.effective} / ${Number(s.goal).toLocaleString('es-EC')}`;
+
+    // Barra segmentada
+    const tot = Math.max(1, s.total);
+    const pEff = (s.effective / tot) * 100;
+    const pFol = (s.followUp / tot) * 100;
+    const pUnc = (s.uncalled / tot) * 100;
+    const pCls = (s.closedNonEff / tot) * 100;
+
+    document.getElementById('dash-segmented-bar').innerHTML = `
+      <div class="seg-eff" style="width:${pEff}%" title="Efectivas: ${s.effective}"></div>
+      <div class="seg-fol" style="width:${pFol}%" title="Seguimiento: ${s.followUp}"></div>
+      <div class="seg-unc" style="width:${pUnc}%" title="Sin llamar: ${s.uncalled}"></div>
+      <div class="seg-cls" style="width:${pCls}%" title="Cerrados: ${s.closedNonEff}"></div>
+    `;
+    document.getElementById('dash-segmented-legend').innerHTML = `
+      <span class="legend-item"><span class="legend-dot seg-eff"></span>Efectivas: <strong>${s.effective}</strong></span>
+      <span class="legend-item"><span class="legend-dot seg-fol"></span>Seguimiento: <strong>${s.followUp}</strong></span>
+      <span class="legend-item"><span class="legend-dot seg-unc"></span>Sin llamar: <strong>${s.uncalled}</strong></span>
+      <span class="legend-item"><span class="legend-dot seg-cls"></span>Cerrados no efect.: <strong>${s.closedNonEff}</strong></span>
+    `;
 
     document.getElementById('dash-kpis').innerHTML = `
       <div class="kpi-card"><span>Base Única</span><strong>${s.total}</strong><small>${s.sharedPhone} tel. compartido</small></div>
       <div class="kpi-card"><span>Sin Llamar</span><strong>${s.uncalled}</strong><small>Pendientes vírgenes</small></div>
       <div class="kpi-card"><span>En Seguimiento</span><strong>${s.followUp}</strong><small>Reprogramados / reintentos</small></div>
-      <div class="kpi-card"><span>Efectivas</span><strong style="color:var(--ok)">${s.effective}</strong><small>${pct}% sobre lote · Meta ${s.goal}</small></div>
-      <div class="kpi-card"><span>Gestiones Totales</span><strong>${s.totalCalls}</strong><small>${s.closedNonEff} cerrados no efectivos</small></div>
+      <div class="kpi-card"><span>Efectivas</span><strong style="color:var(--cs-emerald)">${s.effective}</strong><small>${pct}% sobre lote activo</small></div>
+      <div class="kpi-card"><span>Gestiones</span><strong>${s.totalCalls}</strong><small>${s.outOfKobo} fuera de lista Kobo</small></div>
     `;
 
+    // Monitor de operadores con botón Cerrar turno
     document.getElementById('dash-operators').innerHTML = data.operators
       .map((op) => {
         const cls = op.healthStatus === 'offline' ? '' : `state-${op.healthStatus}`;
@@ -232,24 +321,30 @@ async function loadDashboard() {
         return `
           <div class="op-card ${cls}">
             <div class="op-head">
-              <div>
-                <strong>${esc(op.full_name)}</strong>
-                <span class="muted"> · Kobo #${op.kobo_code}</span>
+              <div class="op-identity">
+                <div class="op-avatar-sm">${esc(op.initials)}</div>
+                <div>
+                  <strong>${esc(op.full_name)}</strong>
+                  <div class="muted">Código Kobo #${op.kobo_code}</div>
+                </div>
               </div>
-              <span class="op-status-text"><span class="status-dot-sm ${dotCls}"></span> ${badge}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="op-status-text"><span class="status-dot-sm ${dotCls}"></span> ${badge}</span>
+                ${op.activeShift ? `<button class="btn btn-outline btn-xs" data-force-close="${op.activeShift.id}">Cerrar turno</button>` : ''}
+              </div>
             </div>
             <div class="muted">
               ${
                 op.lockedContact
-                  ? `En llamada: <strong>${esc(op.lockedContact.id)} · ${esc(op.lockedContact.participante)}</strong> (${esc(op.lockedContact.canton)})`
+                  ? `En ficha: <strong>${esc(op.lockedContact.id)} · ${esc(op.lockedContact.participante)}</strong> (${esc(op.lockedContact.canton)})`
                   : op.activeShift
-                  ? 'Sin contacto tomado actualmente'
+                  ? 'Sin contacto bloqueado actualmente'
                   : 'Sin turno abierto'
               }
             </div>
             <div class="op-metrics">
               <div><span class="muted">Hoy</span><strong>${op.callsToday}</strong></div>
-              <div><span class="muted">Efect. hoy</span><strong style="color:var(--ok)">${op.effectiveToday}</strong></div>
+              <div><span class="muted">Efect. hoy</span><strong style="color:var(--cs-emerald)">${op.effectiveToday}</strong></div>
               <div><span class="muted">Ritmo</span><strong>${op.callsPerHour}/h</strong></div>
               <div><span class="muted">Acum. efect.</span><strong>${op.effectiveCalls}</strong></div>
             </div>
@@ -258,11 +353,57 @@ async function loadDashboard() {
       })
       .join('');
 
+    document.querySelectorAll('button[data-force-close]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        try {
+          await api(`/api/shifts/${b.dataset.forceClose}/force-close`, { method: 'POST' });
+          toast('Turno cerrado por supervisión');
+          loadDashboard();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    });
+
+    // Barras apiladas por provincia
+    const provContainer = document.getElementById('dash-province-bars');
+    provContainer.innerHTML = data.provinces
+      .map((p) => {
+        const t = Math.max(1, p.total);
+        return `
+          <div class="prov-bar-row" data-prov-jump="${esc(p.provincia)}">
+            <div class="prov-bar-head">
+              <strong>${esc(p.provincia)}</strong>
+              <span class="mono muted">${p.effective} efect. / ${p.total} total</span>
+            </div>
+            <div class="prov-bar-track">
+              <div class="seg-eff" style="width:${(p.effective / t) * 100}%"></div>
+              <div class="seg-fol" style="width:${(p.followUp / t) * 100}%"></div>
+              <div class="seg-unc" style="width:${(p.uncalled / t) * 100}%"></div>
+              <div class="seg-cls" style="width:${(p.closedNonEff / t) * 100}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    provContainer.querySelectorAll('[data-prov-jump]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const pv = el.dataset.provJump;
+        document.getElementById('filter-prov').value = pv === '(Sin provincia)' ? '' : pv;
+        switchView('contacts');
+      });
+    });
+
+    // Donut SVG
+    renderDonutChart(data.statusBreakdown || {}, s.total);
+
+    // Tabla territorial
     const tbody = document.querySelector('#dash-territory-table tbody');
     tbody.innerHTML = data.territory
       .map((t) => {
         const av = t.total > 0 ? Math.round((t.effective / t.total) * 100) : 0;
-        const warn = t.estado_kobo !== 'Válido en Kobo' ? ' <span class="muted" title="Revisar en Kobo">(Kobo)</span>' : '';
+        const warn = t.estado_kobo !== 'Válido en Kobo' ? ' <span class="muted">(Kobo)</span>' : '';
         return `
           <tr>
             <td>${esc(t.provincia)}</td>
@@ -292,35 +433,119 @@ async function loadDashboard() {
       });
     });
 
+    // Reprogramados y Actividad Reciente
     const resBox = document.getElementById('dash-rescheduled');
-    if (data.rescheduled.length === 0) {
-      resBox.innerHTML = '<p class="muted">No hay reprogramados pendientes.</p>';
-    } else {
-      resBox.innerHTML = data.rescheduled
-        .map(
-          (r) => `
-          <div class="resched-item">
-            <div>
-              <strong>${esc(r.id)} · ${esc(r.participante)}</strong>
-              <div class="muted">${esc(r.provincia)} / ${esc(r.canton)} · ${fmtDate(r.rescheduled_for)}</div>
+    resBox.innerHTML = data.rescheduled.length === 0
+      ? '<p class="muted">No hay reprogramados pendientes.</p>'
+      : data.rescheduled
+          .map(
+            (r) => `
+            <div class="resched-item">
+              <div>
+                <strong>${esc(r.id)} · ${esc(r.participante)}</strong>
+                <div class="muted">${esc(r.provincia)} / ${esc(r.canton)} · ${fmtDate(r.rescheduled_for)}</div>
+              </div>
+              <button class="btn btn-outline btn-xs" data-take-id="${esc(r.id)}">Tomar</button>
             </div>
-            <button class="btn btn-outline btn-xs" data-take-id="${esc(r.id)}">Tomar</button>
-          </div>
-        `
-        )
-        .join('');
-      resBox.querySelectorAll('button[data-take-id]').forEach((b) => {
-        b.addEventListener('click', () => takeSpecificContact(b.dataset.takeId));
-      });
-    }
+          `
+          )
+          .join('');
+    resBox.querySelectorAll('button[data-take-id]').forEach((b) => {
+      b.addEventListener('click', () => takeSpecificContact(b.dataset.takeId));
+    });
+
+    const recBox = document.getElementById('dash-recent-calls');
+    recBox.innerHTML = data.recentCalls.length === 0
+      ? '<p class="muted">Aún no se registran llamadas en la base.</p>'
+      : data.recentCalls
+          .map(
+            (rc) => `
+            <div class="resched-item">
+              <div>
+                <strong>${esc(rc.contact_id)} · ${esc(rc.participante)}</strong>
+                <div class="muted">${esc(rc.operator_name)} · ${fmtDate(rc.created_at)}</div>
+              </div>
+              <span class="status-label st-${esc(rc.outcome)}">${esc(OUTCOME_LABELS[rc.outcome] || rc.outcome)}</span>
+            </div>
+          `
+          )
+          .join('');
   } catch (err) {
     toast(err.message, true);
   }
 }
 
 // ============================================================
-// CATI STATION
+// CATI STATION + 3 BANDEJAS OPERATIVAS
 // ============================================================
+async function loadQueueOverview() {
+  try {
+    const p = new URLSearchParams();
+    const prov = document.getElementById('cati-filter-prov').value;
+    const canton = document.getElementById('cati-filter-canton').value;
+    if (prov) p.set('provincia', prov);
+    if (canton) p.set('canton', canton);
+
+    const data = await api(`/api/queue/overview?${p.toString()}`);
+    document.getElementById('cati-today-stats').textContent = `Hoy: ${data.todayCallsCount} llamadas · ${data.todayEffectiveCount} efectivas`;
+    document.getElementById('tray-resched-count').textContent = data.rescheduled.length;
+    document.getElementById('tray-upcoming-count').textContent = data.upcoming.length;
+    document.getElementById('tray-today-count').textContent = data.todayLogs.length;
+
+    const rEl = document.getElementById('tray-rescheduled');
+    rEl.innerHTML = data.rescheduled.length === 0
+      ? '<span class="muted">Sin reprogramados pendientes.</span>'
+      : data.rescheduled
+          .map(
+            (r) => `
+            <div class="tray-item">
+              <div>
+                <strong>${esc(r.id)} · ${esc(r.participante)}</strong>
+                <div class="muted">${esc(r.canton || r.provincia)} · ${fmtDate(r.rescheduled_for)}</div>
+              </div>
+              <button class="btn btn-outline btn-xs" data-tray-take="${esc(r.id)}">Tomar</button>
+            </div>`
+          )
+          .join('');
+
+    const uEl = document.getElementById('tray-upcoming');
+    uEl.innerHTML = data.upcoming.length === 0
+      ? '<span class="muted">No quedan contactos vírgenes en este filtro.</span>'
+      : data.upcoming
+          .map(
+            (u) => `
+            <div class="tray-item">
+              <div>
+                <strong>${esc(u.id)} · ${esc(u.participante)}</strong>
+                <div class="muted">${esc(u.provincia)} · ${esc(u.canton || 'Sin cantón')}</div>
+              </div>
+              <button class="btn btn-outline btn-xs" data-tray-take="${esc(u.id)}">Tomar</button>
+            </div>`
+          )
+          .join('');
+
+    const tEl = document.getElementById('tray-today');
+    tEl.innerHTML = data.todayLogs.length === 0
+      ? '<span class="muted">Aún no registras llamadas hoy.</span>'
+      : data.todayLogs
+          .map(
+            (l) => `
+            <div class="tray-item">
+              <div>
+                <strong>${esc(l.contact_id)} · ${esc(l.participante)}</strong>
+                <div class="muted">${fmtDate(l.created_at)}</div>
+              </div>
+              <span class="status-label st-${esc(l.outcome)}">${esc(OUTCOME_LABELS[l.outcome] || l.outcome)}</span>
+            </div>`
+          )
+          .join('');
+
+    document.querySelectorAll('button[data-tray-take]').forEach((b) => {
+      b.addEventListener('click', () => takeSpecificContact(b.dataset.trayTake));
+    });
+  } catch {}
+}
+
 function renderCati() {
   const dot = document.getElementById('shift-dot');
   const lbl = document.getElementById('shift-label');
@@ -366,7 +591,7 @@ function renderCati() {
     <span>Intentos: ${c.attempts}</span>
   `;
   document.getElementById('cati-name').textContent = c.participante;
-  document.getElementById('cati-terr').textContent = `${c.provincia || '—'} · ${c.canton || '(Sin cantón)'} · ${c.barrio || '(Barrio por confirmar)'}`;
+  document.getElementById('cati-terr').textContent = `${c.provincia || '—'} › ${c.canton || '(Sin cantón)'} › ${c.barrio || '(Barrio por confirmar)'}`;
 
   const alerts = [];
   if (c.tel_compartido) {
@@ -381,9 +606,9 @@ function renderCati() {
   }
   document.getElementById('cati-alerts').innerHTML = alerts.join('');
 
-  document.getElementById('cati-phone').textContent = c.celular;
+  document.getElementById('cati-phone').textContent = fmtPhone(c.celular);
   document.getElementById('btn-tel-link').href = `tel:${c.celular}`;
-  document.getElementById('cati-phone-alt').textContent = c.celular_alt ? `Alt: ${c.celular_alt}` : '';
+  document.getElementById('cati-phone-alt').textContent = c.celular_alt ? `Alt: ${fmtPhone(c.celular_alt)}` : '';
 
   const waPhone = c.celular.startsWith('0') ? `593${c.celular.slice(1)}` : c.celular;
   const waInviteMsg = encodeURIComponent(
@@ -454,10 +679,12 @@ async function takeNextContact() {
     const res = await api('/api/queue/next', { method: 'POST', body: { provincia, canton } });
     if (!res.contact) {
       toast(res.message || 'No hay contactos disponibles', true);
+      loadQueueOverview();
       return;
     }
     state.activeContact = res.contact;
     renderCati();
+    loadQueueOverview();
   } catch (err) {
     toast(err.message, true);
   }
@@ -521,7 +748,7 @@ async function loadContacts() {
               ${c.tel_compartido ? '<div class="muted">Teléfono compartido</div>' : ''}
             </td>
             <td>${esc(c.provincia)} · ${esc(c.canton || '—')}<div class="muted">${esc(c.barrio || 'Sin barrio')}</div></td>
-            <td class="mono">${esc(c.celular)}</td>
+            <td class="mono">${esc(fmtPhone(c.celular))}</td>
             <td><span class="status-label st-${esc(c.status)}">${esc(OUTCOME_LABELS[c.status] || c.status)}</span></td>
             <td class="num">${c.attempts}</td>
             <td>${esc(c.last_operator || '—')}</td>
@@ -676,11 +903,24 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
 
 document.getElementById('btn-refresh').addEventListener('click', () => switchView(state.currentView));
 
+document.querySelectorAll('[data-dash-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-dash-tab]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const isResched = btn.dataset.dashTab === 'rescheduled';
+    document.getElementById('dash-rescheduled').hidden = !isResched;
+    document.getElementById('dash-recent-calls').hidden = isResched;
+  });
+});
+
 document.getElementById('cati-filter-prov').addEventListener('change', (e) => {
   const sel = document.getElementById('cati-filter-canton');
   const list = CANTONS_BY_PROV[e.target.value] || [];
   sel.innerHTML = '<option value="">Todos los cantones</option>' + list.map((c) => `<option value="${c}">${c}</option>`).join('');
+  loadQueueOverview();
 });
+
+document.getElementById('cati-filter-canton').addEventListener('change', loadQueueOverview);
 
 document.getElementById('btn-shift-toggle').addEventListener('click', async () => {
   try {
@@ -695,6 +935,7 @@ document.getElementById('btn-shift-toggle').addEventListener('click', async () =
       toast('Jornada iniciada');
     }
     renderCati();
+    loadQueueOverview();
   } catch (err) {
     toast(err.message, true);
   }
@@ -785,6 +1026,7 @@ document.getElementById('btn-release-contact').addEventListener('click', async (
   await api('/api/queue/release', { method: 'POST' }).catch(() => {});
   state.activeContact = null;
   renderCati();
+  loadQueueOverview();
   toast('Contacto liberado');
 });
 

@@ -3,56 +3,75 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b101b" />
+    <meta name="theme-color" content="#1a0f22" />
     <title>Call Center ProCohesión · OE2 | Clima Social × GIZ</title>
     <link rel="icon" type="image/png" href="/logo-icon-official.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=3" />
+    <link rel="stylesheet" href="/styles.css?v=4" />
   </head>
   <body>
-    <!-- LOGIN -->
+    <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
     <div id="login-screen" class="login-screen" hidden>
-      <div class="login-card">
-        <div class="login-cobranding">
-          <div class="cobrand-slot">
-            <img src="/logo-clima-social-official.png" alt="Clima Social" class="login-logo-cs" />
+      <div class="login-split">
+        <aside class="login-showcase">
+          <div class="showcase-top">
+            <img src="/logo-clima-social-dark.png" alt="Clima Social · Equipo Técnico" class="showcase-cs-logo" />
           </div>
-          <span class="cobrand-divider" aria-hidden="true"></span>
-          <div class="cobrand-slot">
-            <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" class="login-logo-giz" />
+
+          <div class="showcase-body">
+            <span class="showcase-eyebrow">PROCOHESIÓN · OBJETIVO ESPECÍFICO 2</span>
+            <h1>Estudio de Cohesión Social en Territorio</h1>
+            <p>Operación telefónica coordinada en 4 provincias priorizadas, con control de calidad en tiempo real e integración directa con KoboToolbox.</p>
+
+            <div id="login-live-provinces" class="showcase-provinces">
+              <div class="prov-stat-card"><span>Cargando base...</span><strong>—</strong></div>
+            </div>
           </div>
-        </div>
 
-        <div class="login-header">
-          <span class="eyebrow">PROCOHESIÓN · OE2</span>
-          <h1>Estación de Encuestas Telefónicas</h1>
-          <p>Selecciona tu perfil de operador para iniciar o ingresa con supervisión.</p>
-        </div>
+          <div class="showcase-bottom">
+            <div class="giz-frame">
+              <img src="/logo-giz.png" alt="Cooperación Alemana · GIZ" />
+            </div>
+            <span class="showcase-footnote">Base consolidada Fase 1 + Fase 2</span>
+          </div>
+        </aside>
 
-        <div class="login-section">
-          <div class="login-section-title">Ingreso de Operadores</div>
-          <div id="login-operators-grid" class="operators-entry-grid"></div>
-        </div>
+        <section class="login-panel">
+          <div class="login-panel-inner">
+            <div class="panel-heading">
+              <h2>Ingreso a la Estación</h2>
+              <p>Selecciona tu perfil de operador para comenzar la jornada, o accede con clave si eres supervisor.</p>
+            </div>
 
-        <div class="login-divider">
-          <span>Supervisión</span>
-        </div>
+            <div class="login-section">
+              <div class="section-caption">Operadores de Campo Telefónico (1 clic, sin clave)</div>
+              <div id="login-operators-grid" class="operators-entry-grid"></div>
+            </div>
 
-        <details class="supervisor-details" id="supervisor-details">
-          <summary class="supervisor-toggle">Acceso de Supervisión (requiere clave)</summary>
-          <form id="supervisor-login-form" class="supervisor-form">
-            <input id="sup-pass" type="password" autocomplete="current-password" placeholder="Contraseña de supervisión" required />
-            <button type="submit" class="btn btn-primary">Entrar</button>
-          </form>
-        </details>
+            <div class="login-divider">
+              <span>Dirección y Supervisión</span>
+            </div>
 
-        <div id="login-error" class="form-error" hidden></div>
+            <details class="supervisor-details" id="supervisor-details">
+              <summary class="supervisor-toggle">
+                <span>Acceso de Supervisión</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </summary>
+              <form id="supervisor-login-form" class="supervisor-form">
+                <input id="sup-pass" type="password" autocomplete="current-password" placeholder="Contraseña de supervisión" required />
+                <button type="submit" class="btn btn-primary">Ingresar</button>
+              </form>
+            </details>
 
-        <div class="login-footer">
-          <span>Manabí · Esmeraldas · Carchi · Imbabura</span>
-        </div>
+            <div id="login-error" class="form-error" hidden></div>
+
+            <div class="panel-footer">
+              <span>Persistencia SQLite WAL · Cero pérdida de datos</span>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -62,7 +81,7 @@
         <div class="sidebar-top">
           <div class="brand-block">
             <img src="/logo-clima-social-dark.png" alt="Clima Social · Equipo Técnico" class="sidebar-cs-logo" />
-            <div class="brand-meta">ProCohesión · OE2</div>
+            <div class="brand-meta">PROCOHESIÓN · OE2</div>
           </div>
 
           <nav class="nav-list" id="main-nav">
@@ -76,7 +95,7 @@
             </button>
             <button class="nav-item" data-view="contacts">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span>Contactos</span>
+              <span>Base de Contactos</span>
             </button>
             <button class="nav-item" data-view="history">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
@@ -91,7 +110,7 @@
 
         <div class="sidebar-bottom">
           <div class="sidebar-campaign">
-            <div class="live-row"><span class="status-dot-sm dot-ok"></span> CAMPAÑA ACTIVA</div>
+            <div class="live-row"><span class="status-dot-sm dot-ok"></span> CAMPAÑA EN CURSO</div>
             <strong>OE2 · Cohesión Social</strong>
             <small id="sidebar-progress-text">Cargando avance...</small>
             <div class="progress-track"><span id="sidebar-progress-bar" style="width: 0%"></span></div>
@@ -115,13 +134,13 @@
       <main class="main-area">
         <header class="topbar">
           <div>
-            <h2 id="view-title">Resumen</h2>
-            <p id="view-subtitle">Panel de control territorial y monitoreo en tiempo real</p>
+            <h2 id="view-title">Resumen y Monitor</h2>
+            <p id="view-subtitle">Panel de control territorial y seguimiento operativo</p>
           </div>
           <div class="topbar-actions">
-            <span class="kobo-meta" id="topbar-kobo-chip">Formulario Kobo · DRaxxA3E</span>
+            <span class="kobo-meta" id="topbar-kobo-chip">Kobo · DRaxxA3E</span>
             <button id="btn-refresh" class="btn btn-outline btn-sm">Actualizar</button>
-            <a href="/api/export/xlsx" class="btn btn-outline btn-sm">Exportar Excel</a>
+            <a href="/api/export/xlsx" class="btn btn-primary btn-sm">Exportar Excel</a>
           </div>
         </header>
 
@@ -129,8 +148,26 @@
 
         <!-- VIEW: DASHBOARD -->
         <section id="view-dashboard" class="view" hidden>
+          <!-- Banner Ejecutivo -->
+          <div class="card campaign-hero" id="dash-campaign-hero">
+            <div class="campaign-hero-top">
+              <div>
+                <span class="section-kicker">EJECUCIÓN DE CAMPO · PROCOHESIÓN OE2</span>
+                <h3>Progreso Consolidado de Encuestas</h3>
+              </div>
+              <div class="hero-goal-box">
+                <span class="muted">Meta total OE2</span>
+                <strong class="mono" id="hero-goal-text">0 / 2,500</strong>
+              </div>
+            </div>
+            <div class="segmented-bar" id="dash-segmented-bar"></div>
+            <div class="segmented-legend" id="dash-segmented-legend"></div>
+          </div>
+
+          <!-- 5 KPIs -->
           <div class="kpi-grid" id="dash-kpis"></div>
 
+          <!-- Monitor de Operadores -->
           <div class="section-block">
             <div class="section-header">
               <h3>Monitor en vivo de operadores</h3>
@@ -139,11 +176,31 @@
             <div class="operator-grid" id="dash-operators"></div>
           </div>
 
+          <!-- Analítica Visual: Barras por Provincia + Donut SVG -->
+          <div class="grid-analytics">
+            <div class="card">
+              <div class="card-header">
+                <h3>Avance por Provincia</h3>
+                <span class="muted">Haz clic en una provincia para filtrar sus contactos</span>
+              </div>
+              <div id="dash-province-bars" class="prov-bars-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Distribución de la Base</h3>
+                <span class="muted">Estado actual de 437 contactos</span>
+              </div>
+              <div id="dash-donut-wrap" class="donut-wrap"></div>
+            </div>
+          </div>
+
+          <!-- Matriz Territorial + Bandeja con Pestañas -->
           <div class="grid-2col">
             <div class="card">
               <div class="card-header">
-                <h3>Avance por Territorio</h3>
-                <span class="muted">Provincia y cantón</span>
+                <h3>Matriz Territorial (Provincia → Cantón)</h3>
+                <span class="muted">Desglose por cantón</span>
               </div>
               <div class="table-wrap">
                 <table class="data-table" id="dash-territory-table">
@@ -166,10 +223,13 @@
 
             <div class="card">
               <div class="card-header">
-                <h3>Reprogramados pendientes</h3>
-                <span class="muted">Prioridad en cola</span>
+                <div class="tab-switch">
+                  <button type="button" class="tab-btn active" data-dash-tab="rescheduled">Reprogramados</button>
+                  <button type="button" class="tab-btn" data-dash-tab="recent">Actividad reciente</button>
+                </div>
               </div>
               <div id="dash-rescheduled" class="rescheduled-list"></div>
+              <div id="dash-recent-calls" class="rescheduled-list" hidden></div>
             </div>
           </div>
         </section>
@@ -184,6 +244,7 @@
                 <small id="shift-sub">Inicia tu jornada para tomar contactos de la cola sin colisiones</small>
               </div>
             </div>
+            <div class="shift-today-stats" id="cati-today-stats">Hoy: 0 llamadas · 0 efectivas</div>
             <div class="shift-controls">
               <select id="cati-filter-prov" class="input-sm">
                 <option value="">Todas las provincias</option>
@@ -196,13 +257,13 @@
                 <option value="">Todos los cantones</option>
               </select>
               <button id="btn-shift-toggle" class="btn btn-primary">Iniciar jornada</button>
-              <button id="btn-next-contact" class="btn btn-outline" hidden>Tomar siguiente contacto</button>
+              <button id="btn-next-contact" class="btn btn-teal" hidden>Tomar siguiente contacto</button>
             </div>
           </div>
 
           <div id="cati-empty" class="card empty-state">
             <h3>Estación lista para operar</h3>
-            <p>Inicia tu jornada y presiona <strong>Tomar siguiente contacto</strong>. El contacto queda asignado exclusivamente a tu sesión por 15 minutos.</p>
+            <p>Inicia tu jornada y presiona <strong>Tomar siguiente contacto</strong>. El contacto queda asignado exclusivamente a tu sesión por 15 minutos, o elige uno directamente desde las bandejas inferiores.</p>
           </div>
 
           <div id="cati-workspace" class="cati-grid" hidden>
@@ -258,9 +319,9 @@
                     <strong>Guion ProCohesión · Kobo DRaxxA3E</strong>
                     <span>~7 min · Confidencial</span>
                   </div>
-                  <p id="cati-script-greeting"></p>
-                  <p id="cati-script-intro"></p>
-                  <p id="cati-script-icebreaker"></p>
+                  <div class="script-step"><span>1</span><p id="cati-script-greeting"></p></div>
+                  <div class="script-step"><span>2</span><p id="cati-script-intro"></p></div>
+                  <div class="script-step"><span>3</span><p id="cati-script-icebreaker"></p></div>
                   <p class="muted" id="cati-script-closing"></p>
                 </div>
 
@@ -311,6 +372,33 @@
                 <h4>Historial de este contacto</h4>
                 <div id="cati-contact-history" class="mini-history"></div>
               </div>
+            </div>
+          </div>
+
+          <!-- 3 BANDEJAS OPERATIVAS -->
+          <div class="cati-trays-grid">
+            <div class="card tray-card">
+              <div class="card-header">
+                <h3>Reprogramados</h3>
+                <span class="muted" id="tray-resched-count">0</span>
+              </div>
+              <div id="tray-rescheduled" class="tray-list"></div>
+            </div>
+
+            <div class="card tray-card">
+              <div class="card-header">
+                <h3>Próximos en cola</h3>
+                <span class="muted" id="tray-upcoming-count">0</span>
+              </div>
+              <div id="tray-upcoming" class="tray-list"></div>
+            </div>
+
+            <div class="card tray-card">
+              <div class="card-header">
+                <h3>Mis gestiones de hoy</h3>
+                <span class="muted" id="tray-today-count">0</span>
+              </div>
+              <div id="tray-today" class="tray-list"></div>
             </div>
           </div>
         </section>
@@ -455,7 +543,7 @@
               <p class="muted" style="margin-bottom:12px;">Deduplica automáticamente contra la base actual en SQLite y conserva el historial.</p>
               <form id="import-form" class="upload-row">
                 <input id="import-file" type="file" accept=".xlsx" required />
-                <button type="submit" class="btn btn-outline btn-sm">Importar lote</button>
+                <button type="submit" class="btn btn-teal btn-sm">Importar lote</button>
               </form>
               <div id="import-result" class="result-box" hidden></div>
             </div>
@@ -474,6 +562,6 @@
       </main>
     </div>
 
-    <script src="/app.js?v=3"></script>
+    <script src="/app.js?v=4"></script>
   </body>
 </html>
