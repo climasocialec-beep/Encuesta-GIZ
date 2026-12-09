@@ -260,16 +260,63 @@ function renderDonutChart(breakdown, total) {
   `;
 }
 
+function renderQuotasTable(q) {
+  if (!q) return;
+  const picker = document.getElementById('quota-date-picker');
+  if (picker && !picker.value) picker.value = q.date;
+
+  const six = q.sixDaySummary || { gestiones: 0, efectivas: 0 };
+  document.getElementById('quota-six-day-summary').textContent =
+    `Plan ${q.campaignDays} días: ${six.gestiones} / ${q.sixDayQuota} gestiones (${six.efectivas} efectivas)`;
+
+  const tbody = document.querySelector('#dash-quotas-table tbody');
+  const rowsHtml = q.slots
+    .map((s) => {
+      if (s.isLunch) {
+        return `
+          <tr class="row-lunch">
+            <td>${esc(s.label)}</td>
+            <td colspan="4" style="text-align:center;">ALMUERZO (13h00 – 14h00)</td>
+          </tr>
+        `;
+      }
+      const rowCls = s.isCurrent ? 'row-current' : '';
+      return `
+        <tr class="${rowCls}">
+          <td class="mono">${esc(s.label)}${s.isCurrent ? ' · Actual' : ''}</td>
+          <td class="num quota-cell quota-${s.op1.status}">${s.op1.gestiones} / ${q.hourlyQuota} <span class="muted">(${s.op1.efectivas} ef.)</span></td>
+          <td class="num quota-cell quota-${s.op2.status}">${s.op2.gestiones} / ${q.hourlyQuota} <span class="muted">(${s.op2.efectivas} ef.)</span></td>
+          <td class="num mono"><strong>${s.teamGestiones}</strong> / ${q.hourlyQuota * 2}</td>
+          <td class="num mono">${s.teamEfectivas}</td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  const dt = q.dailyTotals;
+  const totalHtml = `
+    <tr class="row-total">
+      <td>TOTAL DÍA</td>
+      <td class="num mono">${dt.op1.gestiones} / ${q.dailyQuota}</td>
+      <td class="num mono">${dt.op2.gestiones} / ${q.dailyQuota}</td>
+      <td class="num mono">${dt.teamGestiones} / ${q.teamDailyQuota}</td>
+      <td class="num mono">${dt.teamEfectivas}</td>
+    </tr>
+  `;
+  tbody.innerHTML = rowsHtml + totalHtml;
+}
+
 async function loadDashboard() {
   try {
     const data = await api('/api/dashboard');
     const s = data.summary;
+    const q = data.quotas;
     const pct = s.total > 0 ? ((s.effective / s.total) * 100).toFixed(1) : '0.0';
 
     document.getElementById('sidebar-progress-text').textContent = `${s.effective} de ${s.total} efectivas (${pct}%)`;
     document.getElementById('sidebar-progress-bar').style.width = `${Math.min(100, Number(pct))}%`;
     document.getElementById('dash-thresholds').textContent = `Umbrales: ${data.thresholds.warnMin}m atención · ${data.thresholds.alertMin}m alerta`;
-    document.getElementById('hero-goal-text').textContent = `${s.effective} / ${Number(s.goal).toLocaleString('es-EC')}`;
+    document.getElementById('hero-goal-text').textContent = `${q ? q.sixDaySummary.gestiones : s.totalCalls} / ${q ? q.sixDayQuota : 480}`;
 
     // Barra segmentada
     const tot = Math.max(1, s.total);
@@ -299,23 +346,30 @@ async function loadDashboard() {
       <div class="kpi-card"><span>Gestiones</span><strong>${s.totalCalls}</strong><small>${s.outOfKobo} fuera de lista Kobo</small></div>
     `;
 
-    // Monitor de operadores con botón Cerrar turno
+    // Monitor de operadores con botón Cerrar turno y cuotas
     document.getElementById('dash-operators').innerHTML = data.operators
       .map((op) => {
-        const cls = op.healthStatus === 'offline' ? '' : `state-${op.healthStatus}`;
+        const cls = op.healthStatus === 'offline' || op.healthStatus === 'lunch' || op.healthStatus === 'after_hours'
+          ? ''
+          : `state-${op.healthStatus}`;
         const dotCls =
           op.healthStatus === 'ok'
             ? 'dot-ok'
-            : op.healthStatus === 'warn'
+            : op.healthStatus === 'warn' || op.healthStatus === 'lunch'
             ? 'dot-warn'
             : op.healthStatus === 'alert'
             ? 'dot-alert'
             : 'dot-off';
         const badge = !op.activeShift
           ? 'Fuera de jornada'
+          : op.healthStatus === 'lunch'
+          ? 'Almuerzo (13h00–14h00)'
+          : op.healthStatus === 'after_hours'
+          ? 'Fuera de horario (08h00–17h00)'
           : op.idleMinutes === 0
           ? 'Activo ahora'
           : `Hace ${op.idleMinutes} min`;
+        const dayPct = op.dailyQuota > 0 ? Math.min(100, Math.round((op.callsToday / op.dailyQuota) * 100)) : 0;
         return `
           <div class="op-card ${cls}">
             <div class="op-head">
@@ -323,7 +377,7 @@ async function loadDashboard() {
                 <div class="op-avatar-sm">${esc(op.initials)}</div>
                 <div>
                   <strong>${esc(op.full_name)}</strong>
-                  <div class="muted">Código Kobo #${op.kobo_code}</div>
+                  <div class="muted">${esc(op.territoryLabel)} · ${op.assignedTotal} contactos (Kobo #${op.kobo_code})</div>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
@@ -336,12 +390,19 @@ async function loadDashboard() {
                 op.lockedContact
                   ? `En ficha: <strong>${esc(op.lockedContact.id)} · ${esc(op.lockedContact.participante)}</strong> (${esc(op.lockedContact.canton)})`
                   : op.activeShift
-                  ? 'Sin contacto bloqueado actualmente'
-                  : 'Sin turno abierto'
+                  ? `Pendientes en cartera: ${op.assignedRemaining}`
+                  : `Sin turno abierto · Pendientes en cartera: ${op.assignedRemaining}`
               }
             </div>
+            <div class="op-quota-bar">
+              <div class="op-quota-head">
+                <span>Cuota diaria: <strong>${op.callsToday} / ${op.dailyQuota}</strong></span>
+                <span>Hora actual: <strong>${op.currentHourCalls} / ${op.hourlyQuota}</strong></span>
+              </div>
+              <div class="progress-track"><span style="width:${dayPct}%"></span></div>
+            </div>
             <div class="op-metrics">
-              <div><span class="muted">Hoy</span><strong>${op.callsToday}</strong></div>
+              <div><span class="muted">Hoy</span><strong>${op.callsToday}/${op.dailyQuota}</strong></div>
               <div><span class="muted">Efect. hoy</span><strong style="color:var(--cs-emerald)">${op.effectiveToday}</strong></div>
               <div><span class="muted">Ritmo</span><strong>${op.callsPerHour}/h</strong></div>
               <div><span class="muted">Acum. efect.</span><strong>${op.effectiveCalls}</strong></div>
@@ -350,6 +411,8 @@ async function loadDashboard() {
         `;
       })
       .join('');
+
+    renderQuotasTable(q);
 
     document.querySelectorAll('button[data-force-close]').forEach((b) => {
       b.addEventListener('click', async () => {
@@ -485,7 +548,22 @@ async function loadQueueOverview() {
     if (canton) p.set('canton', canton);
 
     const data = await api(`/api/queue/overview?${p.toString()}`);
-    document.getElementById('cati-today-stats').textContent = `Hoy: ${data.todayCallsCount} llamadas · ${data.todayEffectiveCount} efectivas`;
+    if (Array.isArray(data.assignedProvinces)) {
+      const provSel = document.getElementById('cati-filter-prov');
+      const curProv = provSel.value;
+      provSel.innerHTML = '<option value="">Todas mis provincias</option>' +
+        data.assignedProvinces.map((pv) => `<option value="${esc(pv)}">${esc(pv)}</option>`).join('');
+      if (data.assignedProvinces.includes(curProv)) provSel.value = curProv;
+    }
+
+    const hourText = data.isLunch
+      ? 'Almuerzo (13h00–14h00)'
+      : `${data.currentHourSlotLabel}: ${data.currentHourCalls} / ${data.hourlyQuota}`;
+    document.getElementById('cati-today-stats').textContent =
+      `${hourText} · Hoy: ${data.todayCallsCount} / ${data.dailyQuota} · Cartera: ${data.assignedRemaining}`;
+    const dailyPct = data.dailyQuota > 0 ? Math.min(100, Math.round((data.todayCallsCount / data.dailyQuota) * 100)) : 0;
+    const barEl = document.getElementById('cati-daily-bar');
+    if (barEl) barEl.style.width = `${dailyPct}%`;
     document.getElementById('tray-resched-count').textContent = data.rescheduled.length;
     document.getElementById('tray-upcoming-count').textContent = data.upcoming.length;
     document.getElementById('tray-today-count').textContent = data.todayLogs.length;
@@ -712,6 +790,7 @@ async function loadContacts() {
     const prov = document.getElementById('filter-prov').value;
     const status = document.getElementById('filter-status').value;
     const kobo = document.getElementById('filter-kobo').value;
+    const assigned = document.getElementById('filter-assigned').value;
     const shared = document.getElementById('filter-shared').checked;
 
     if (q) p.set('q', q);
@@ -722,6 +801,7 @@ async function loadContacts() {
     }
     if (status) p.set('status', status);
     if (kobo) p.set('estado_kobo', kobo);
+    if (assigned) p.set('assigned_to', assigned);
     if (shared) p.set('tel_compartido', '1');
     p.set('limit', '150');
 
@@ -738,6 +818,12 @@ async function loadContacts() {
           : isSup
           ? `<button class="btn btn-outline btn-xs" data-reopen-id="${esc(c.id)}">Reabrir</button>`
           : '—';
+        const assignedCell = isSup
+          ? `<select class="input-xs" data-reassign-id="${esc(c.id)}">
+               <option value="operador1" ${c.assigned_to === 'operador1' ? 'selected' : ''}>Op. 1</option>
+               <option value="operador2" ${c.assigned_to === 'operador2' ? 'selected' : ''}>Op. 2</option>
+             </select>`
+          : (c.assigned_to === 'operador1' ? 'Op. 1' : c.assigned_to === 'operador2' ? 'Op. 2' : '—');
         return `
           <tr>
             <td class="mono"><strong>${esc(c.id)}</strong></td>
@@ -747,6 +833,7 @@ async function loadContacts() {
             </td>
             <td>${esc(c.provincia)} · ${esc(c.canton || '—')}<div class="muted">${esc(c.barrio || 'Sin barrio')}</div></td>
             <td class="mono">${esc(fmtPhone(c.celular))}</td>
+            <td>${assignedCell}</td>
             <td><span class="status-label st-${esc(c.status)}">${esc(OUTCOME_LABELS[c.status] || c.status)}</span></td>
             <td class="num">${c.attempts}</td>
             <td>${esc(c.last_operator || '—')}</td>
@@ -755,6 +842,20 @@ async function loadContacts() {
         `;
       })
       .join('');
+
+    tbody.querySelectorAll('select[data-reassign-id]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        try {
+          await api(`/api/contacts/${encodeURIComponent(sel.dataset.reassignId)}`, {
+            method: 'PATCH',
+            body: { assigned_to: sel.value },
+          });
+          toast('Contacto reasignado');
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    });
 
     tbody.querySelectorAll('button[data-call-id]').forEach((b) => {
       b.addEventListener('click', () => takeSpecificContact(b.dataset.callId));
@@ -860,6 +961,8 @@ async function loadAdmin() {
     document.getElementById('set-max-attempts').value = s.max_attempts || 3;
     document.getElementById('set-cooldown').value = s.cooldown_hours || 3;
     document.getElementById('set-goal').value = s.campaign_goal || 2500;
+    document.getElementById('set-hourly-quota').value = s.hourly_quota || 5;
+    document.getElementById('set-daily-quota').value = s.daily_quota || 40;
     document.getElementById('set-warn-min').value = s.inactivity_warn_min || 15;
     document.getElementById('set-alert-min').value = s.inactivity_alert_min || 30;
   } catch (err) {
@@ -1028,10 +1131,22 @@ document.getElementById('btn-release-contact').addEventListener('click', async (
   toast('Contacto liberado');
 });
 
-['filter-q', 'filter-prov', 'filter-status', 'filter-kobo', 'filter-shared'].forEach((id) => {
+['filter-q', 'filter-prov', 'filter-status', 'filter-kobo', 'filter-assigned', 'filter-shared'].forEach((id) => {
   document.getElementById(id).addEventListener('input', loadContacts);
   document.getElementById(id).addEventListener('change', loadContacts);
 });
+
+const quotaPicker = document.getElementById('quota-date-picker');
+if (quotaPicker) {
+  quotaPicker.addEventListener('change', async () => {
+    try {
+      const q = await api(`/api/quotas?date=${encodeURIComponent(quotaPicker.value)}`);
+      renderQuotasTable(q);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+}
 
 ['hist-q', 'hist-outcome'].forEach((id) => {
   document.getElementById(id).addEventListener('input', loadHistory);
@@ -1048,6 +1163,8 @@ document.getElementById('admin-settings-form').addEventListener('submit', async 
         max_attempts: document.getElementById('set-max-attempts').value,
         cooldown_hours: document.getElementById('set-cooldown').value,
         campaign_goal: document.getElementById('set-goal').value,
+        hourly_quota: document.getElementById('set-hourly-quota').value,
+        daily_quota: document.getElementById('set-daily-quota').value,
         inactivity_warn_min: document.getElementById('set-warn-min').value,
         inactivity_alert_min: document.getElementById('set-alert-min').value,
       },

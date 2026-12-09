@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=6" />
+    <link rel="stylesheet" href="/styles.css?v=7" />
   </head>
   <body>
     <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
@@ -148,8 +148,8 @@
                 <h3>Avance general</h3>
               </div>
               <div class="hero-goal-box">
-                <span class="muted">Meta OE2</span>
-                <strong class="mono" id="hero-goal-text">0 / 2,500</strong>
+                <span class="muted">Plan 6 días (gestiones)</span>
+                <strong class="mono" id="hero-goal-text">0 / 480</strong>
               </div>
             </div>
             <div class="segmented-bar" id="dash-segmented-bar"></div>
@@ -166,6 +166,33 @@
               <span class="muted" id="dash-thresholds">Umbrales: 15m atención · 30m alerta</span>
             </div>
             <div class="operator-grid" id="dash-operators"></div>
+          </div>
+
+          <!-- Control Horario y Cuotas -->
+          <div class="card section-block" id="dash-quotas-card">
+            <div class="card-header">
+              <div>
+                <h3>Control Horario y Cuotas</h3>
+                <span class="muted" id="quota-six-day-summary">Plan 6 días: 0 / 480 gestiones</span>
+              </div>
+              <div class="quota-controls">
+                <input type="date" id="quota-date-picker" class="input-sm" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table quota-table" id="dash-quotas-table">
+                <thead>
+                  <tr>
+                    <th>Horario</th>
+                    <th class="num">Operador 1 (5/h)</th>
+                    <th class="num">Operador 2 (5/h)</th>
+                    <th class="num">Equipo (10/h)</th>
+                    <th class="num">Efectivas</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
 
           <!-- Analítica Visual: Barras por Provincia + Donut SVG -->
@@ -233,7 +260,10 @@
                 <small id="shift-sub">Inicia tu jornada para comenzar</small>
               </div>
             </div>
-            <div class="shift-today-stats" id="cati-today-stats">Hoy: 0 llamadas · 0 efectivas</div>
+            <div class="shift-quota-box">
+              <div class="shift-today-stats" id="cati-today-stats">Hora: 0 / 5 · Hoy: 0 / 40</div>
+              <div class="progress-track quota-track"><span id="cati-daily-bar" style="width: 0%"></span></div>
+            </div>
             <div class="shift-controls">
               <select id="cati-filter-prov" class="input-sm">
                 <option value="">Todas las provincias</option>
@@ -420,6 +450,11 @@
                 <option value="Fuera de lista cantones Kobo">Fuera de lista cantones Kobo</option>
                 <option value="Cantón por confirmar">Cantón por confirmar</option>
               </select>
+              <select id="filter-assigned" class="input-sm">
+                <option value="">Toda la base</option>
+                <option value="operador1">Operador 1</option>
+                <option value="operador2">Operador 2</option>
+              </select>
               <label class="check-inline"><input id="filter-shared" type="checkbox" /> Solo tel. compartido</label>
             </div>
             <div class="muted" id="contacts-count" style="margin-bottom:10px;"></div>
@@ -431,6 +466,7 @@
                     <th>Participante</th>
                     <th>Territorio</th>
                     <th>Celular</th>
+                    <th>Asignado</th>
                     <th>Estado</th>
                     <th class="num">Int.</th>
                     <th>Operador</th>
@@ -509,6 +545,16 @@
                 </div>
                 <div class="grid-2col-sm">
                   <div class="field">
+                    <label>Meta por hora (operador)</label>
+                    <input id="set-hourly-quota" type="number" min="1" max="30" />
+                  </div>
+                  <div class="field">
+                    <label>Meta diaria (operador)</label>
+                    <input id="set-daily-quota" type="number" min="1" max="200" />
+                  </div>
+                </div>
+                <div class="grid-2col-sm">
+                  <div class="field">
                     <label>Atención inactividad (min)</label>
                     <input id="set-warn-min" type="number" min="5" max="120" />
                   </div>
@@ -550,6 +596,6 @@
       </main>
     </div>
 
-    <script src="/app.js?v=6"></script>
+    <script src="/app.js?v=7"></script>
   </body>
 </html>

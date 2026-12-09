@@ -199,7 +199,46 @@ function seedInitialData() {
   }
 }
 
+function assignOperatorForTerritory(provincia, canton) {
+  const p = String(provincia || '').trim();
+  const c = String(canton || '').trim();
+  if (p === 'Manabí' || p === 'Carchi' || (p === 'Imbabura' && c === 'Otavalo')) {
+    return 'operador1';
+  }
+  if (p === 'Esmeraldas' || (p === 'Imbabura' && c === 'Ibarra')) {
+    return 'operador2';
+  }
+  return 'operador1';
+}
+
+function runMigrations() {
+  const cols = db.prepare('PRAGMA table_info(contacts)').all().map((r) => r.name);
+  if (!cols.includes('assigned_to')) {
+    db.exec("ALTER TABLE contacts ADD COLUMN assigned_to TEXT NOT NULL DEFAULT ''");
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_contacts_assigned ON contacts(assigned_to, status)');
+
+  const insSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+  withTransaction(() => {
+    insSetting.run('hourly_quota', '5');
+    insSetting.run('daily_quota', '40');
+    insSetting.run('campaign_days', '6');
+  });
+
+  const assignedCount = db.prepare("SELECT COUNT(*) AS n FROM contacts WHERE assigned_to != ''").get().n;
+  if (assignedCount === 0) {
+    const all = db.prepare('SELECT id, provincia, canton FROM contacts ORDER BY id').all();
+    const upd = db.prepare('UPDATE contacts SET assigned_to = ? WHERE id = ?');
+    withTransaction(() => {
+      for (const row of all) {
+        upd.run(assignOperatorForTerritory(row.provincia, row.canton), row.id);
+      }
+    });
+  }
+}
+
 seedInitialData();
+runMigrations();
 
 function getSettingsMap() {
   const rows = db.prepare('SELECT key, value FROM settings').all();
@@ -241,6 +280,7 @@ module.exports = {
   withTransaction,
   getSettingsMap,
   getSetting,
+  assignOperatorForTerritory,
   exportBackupSnapshot,
   checkpointDatabase,
 };

@@ -1,5 +1,5 @@
 const ExcelJS = require('exceljs');
-const { withTransaction } = require('./db');
+const { withTransaction, assignOperatorForTerritory } = require('./db');
 
 const TDR_CANTONES = new Set([
   'San Lorenzo',
@@ -127,8 +127,8 @@ async function importContactsWorkbook(buffer, db) {
     INSERT INTO contacts (
       id, fase, curso, provincia, canton, barrio, participante, correo,
       celular, celular_alt, inicio, fin, tel_compartido, tel_compartido_con,
-      estado_kobo, obs_depuracion, status, attempts, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', ?, ?, ?, ?, 'pending', 0, ?, ?)
+      estado_kobo, obs_depuracion, assigned_to, status, attempts, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', ?, ?, ?, ?, ?, 'pending', 0, ?, ?)
   `);
   const updCourseStmt = db.prepare('UPDATE contacts SET curso = ?, fase = ?, updated_at = ? WHERE id = ?');
   const markSharedStmt = db.prepare('UPDATE contacts SET tel_compartido = 1, tel_compartido_con = ?, updated_at = ? WHERE id = ?');
@@ -199,6 +199,7 @@ async function importContactsWorkbook(buffer, db) {
         sharedWith,
         estado_kobo,
         'Importado en nuevo lote',
+        assignOperatorForTerritory(provincia, canton),
         now,
         now
       );
@@ -281,7 +282,60 @@ async function exportReportWorkbook(db) {
   }
   styleHeader(wsTerr, [16, 18, 13, 13, 16, 13, 22, 14]);
 
-  // 2. Rendimiento Operadores
+  // 2. Control Horario (Cuotas 5/h, 40/día, 80/equipo)
+  const wsHor = wb.addWorksheet('Control Horario');
+  wsHor.addRow(['Fecha', 'Horario', 'Operador 1 (Meta 5/h)', 'Operador 2 (Meta 5/h)', 'Total Equipo (Meta 10/h)', 'Efectivas Equipo']);
+  const allLogs = db.prepare("SELECT operator_username, outcome, created_at FROM call_logs WHERE outcome != 'reopened' ORDER BY id ASC").all();
+  const byDateHour = new Map();
+  const datesSet = new Set();
+  const ecFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false });
+  for (const l of allLogs) {
+    const parts = Object.fromEntries(ecFmt.formatToParts(new Date(l.created_at)).map((p) => [p.type, p.value]));
+    const dStr = `${parts.year}-${parts.month}-${parts.day}`;
+    const h = Number(parts.hour);
+    datesSet.add(dStr);
+    const k = `${dStr}|${h}|${l.operator_username}`;
+    if (!byDateHour.has(k)) byDateHour.set(k, { g: 0, e: 0 });
+    const cur = byDateHour.get(k);
+    cur.g += 1;
+    if (l.outcome === 'effective') cur.e += 1;
+  }
+  const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guayaquil' }).format(new Date());
+  const datesList = datesSet.size > 0 ? Array.from(datesSet).sort() : [todayStr];
+  const slotHours = [
+    { h: 8, label: '08h00 - 09h00' },
+    { h: 9, label: '09h00 - 10h00' },
+    { h: 10, label: '10h00 - 11h00' },
+    { h: 11, label: '11h00 - 12h00' },
+    { h: 12, label: '12h00 - 13h00' },
+    { h: 13, label: '13h00 - 14h00', lunch: true },
+    { h: 14, label: '14h00 - 15h00' },
+    { h: 15, label: '15h00 - 16h00' },
+    { h: 16, label: '16h00 - 17h00' },
+  ];
+  const lunchFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF475569' } };
+  const lunchFont = { name: 'Aptos Display', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+  const totFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+  for (const dStr of datesList) {
+    let sum1 = 0; let sum2 = 0; let sumE = 0;
+    for (const s of slotHours) {
+      if (s.lunch) {
+        const r = wsHor.addRow([dStr, `${s.label} · ALMUERZO`, 'ALMUERZO', 'ALMUERZO', '', '']);
+        r.eachCell((c) => { c.fill = lunchFill; c.font = lunchFont; c.border = thinBorder; });
+        continue;
+      }
+      const c1 = byDateHour.get(`${dStr}|${s.h}|operador1`) || { g: 0, e: 0 };
+      const c2 = byDateHour.get(`${dStr}|${s.h}|operador2`) || { g: 0, e: 0 };
+      sum1 += c1.g; sum2 += c2.g; sumE += c1.e + c2.e;
+      const r = wsHor.addRow([dStr, s.label, c1.g, c2.g, c1.g + c2.g, c1.e + c2.e]);
+      r.eachCell((c) => { c.font = bodyFont; c.border = thinBorder; });
+    }
+    const rt = wsHor.addRow([dStr, 'TOTAL DÍA (Meta 40 / 40 / 80)', sum1, sum2, sum1 + sum2, sumE]);
+    rt.eachCell((c) => { c.font = { ...bodyFont, bold: true }; c.fill = totFill; c.border = thinBorder; });
+  }
+  styleHeader(wsHor, [13, 28, 22, 22, 24, 18]);
+
+  // 3. Rendimiento Operadores
   const wsOp = wb.addWorksheet('Rendimiento Operadores');
   wsOp.addRow(['Operador', 'Usuario', 'Código Kobo', 'Jornadas', 'Gestiones', 'Efectivas', 'Tasa Efectividad']);
   const ops = db.prepare("SELECT username, full_name, kobo_code FROM users WHERE role = 'operator' ORDER BY kobo_code").all();
@@ -299,13 +353,14 @@ async function exportReportWorkbook(db) {
   }
   styleHeader(wsOp, [24, 15, 14, 12, 13, 13, 17]);
 
-  // 3. Base de Contactos
+  // 4. Base de Contactos
   const wsBase = wb.addWorksheet('Base de Contactos');
-  wsBase.addRow(['ID', 'Provincia', 'Cantón', 'Parroquia/ Barrio', 'Participante', 'Celular', 'Alt', 'Estado', 'Intentos', 'Último Resultado', 'Operador', 'Última Gestión', 'Reprogramado', 'Notas']);
+  wsBase.addRow(['ID', 'Asignado', 'Provincia', 'Cantón', 'Parroquia/ Barrio', 'Participante', 'Celular', 'Alt', 'Estado', 'Intentos', 'Último Resultado', 'Operador', 'Última Gestión', 'Reprogramado', 'Notas']);
   const allContacts = db.prepare('SELECT * FROM contacts ORDER BY id').all();
   for (const c of allContacts) {
     const row = wsBase.addRow([
       c.id,
+      c.assigned_to || '',
       c.provincia,
       c.canton,
       c.barrio,
@@ -323,10 +378,10 @@ async function exportReportWorkbook(db) {
     row.eachCell((cell, col) => {
       cell.font = bodyFont;
       cell.border = thinBorder;
-      if (col === 6 || col === 7) cell.numFmt = '@';
+      if (col === 7 || col === 8) cell.numFmt = '@';
     });
   }
-  styleHeader(wsBase, [10, 14, 15, 22, 30, 14, 14, 14, 10, 16, 14, 18, 18, 36]);
+  styleHeader(wsBase, [10, 12, 14, 15, 22, 30, 14, 14, 14, 10, 16, 14, 18, 18, 36]);
 
   // 4. Historial de Llamadas
   const wsLog = wb.addWorksheet('Historial de Llamadas');
