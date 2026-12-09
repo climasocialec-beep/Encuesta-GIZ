@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=21" />
+    <link rel="stylesheet" href="/styles.css?v=22" />
   </head>
   <body>
     <div class="cs-top-ribbon" aria-hidden="true"></div>
@@ -338,7 +338,23 @@
               </div>
             </div>
 
-            <!-- COLUMNA CENTRAL: RESULTADO Y BOTONES -->
+            <!-- COLUMNA CENTRAL: GUION SIEMPRE VISIBLE -->
+            <div class="cati-col-script">
+              <div class="card script-panel">
+                <div class="script-panel-head">
+                  <h3>Guion de llamada</h3>
+                  <span class="muted">~7 min · Kobo</span>
+                </div>
+                <div class="script-body">
+                  <div class="script-step"><span>1</span><p id="cati-script-greeting"></p></div>
+                  <div class="script-step"><span>2</span><p id="cati-script-intro"></p></div>
+                  <div class="script-step"><span>3</span><p id="cati-script-icebreaker"></p></div>
+                  <p class="script-closing" id="cati-script-closing"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: RESULTADO Y BOTONES -->
             <div class="cati-col-outcome">
               <div class="card outcome-panel">
                 <h3>Resultado de la llamada</h3>
@@ -367,22 +383,6 @@
                 <div class="outcome-actions">
                   <button id="btn-save-call" class="btn btn-primary btn-sm">Guardar y siguiente</button>
                   <button id="btn-release-contact" class="btn btn-outline btn-sm">Liberar</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- COLUMNA DERECHA: GUION SIEMPRE VISIBLE -->
-            <div class="cati-col-script">
-              <div class="card script-panel">
-                <div class="script-panel-head">
-                  <h3>Guion de llamada</h3>
-                  <span class="muted">~7 min · Kobo</span>
-                </div>
-                <div class="script-body">
-                  <div class="script-step"><span>1</span><p id="cati-script-greeting"></p></div>
-                  <div class="script-step"><span>2</span><p id="cati-script-intro"></p></div>
-                  <div class="script-step"><span>3</span><p id="cati-script-icebreaker"></p></div>
-                  <p class="script-closing" id="cati-script-closing"></p>
                 </div>
               </div>
             </div>
