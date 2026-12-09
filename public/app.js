@@ -340,9 +340,9 @@ async function loadDashboard() {
 
     document.getElementById('dash-kpis').innerHTML = `
       <div class="kpi-card"><span>Base Única</span><strong>${s.total}</strong><small>${s.sharedPhone} tel. compartido</small></div>
-      <div class="kpi-card"><span>Sin Llamar</span><strong>${s.uncalled}</strong><small>Pendientes vírgenes</small></div>
+      <div class="kpi-card kpi-uncalled"><span>Sin Llamar</span><strong>${s.uncalled}</strong><small>Pendientes vírgenes</small></div>
       <div class="kpi-card"><span>En Seguimiento</span><strong>${s.followUp}</strong><small>Reprogramados / reintentos</small></div>
-      <div class="kpi-card"><span>Efectivas</span><strong style="color:var(--cs-emerald)">${s.effective}</strong><small>${pct}% sobre lote activo</small></div>
+      <div class="kpi-card kpi-effective"><span>Efectivas</span><strong style="color:var(--cs-emerald)">${s.effective}</strong><small>${pct}% sobre lote activo</small></div>
       <div class="kpi-card"><span>Gestiones</span><strong>${s.totalCalls}</strong><small>${s.outOfKobo} fuera de lista Kobo</small></div>
     `;
 
@@ -556,11 +556,22 @@ async function loadQueueOverview() {
       if (data.assignedProvinces.includes(curProv)) provSel.value = curProv;
     }
 
-    const hourText = data.isLunch
-      ? 'Almuerzo (13h00–14h00)'
-      : `${data.currentHourSlotLabel}: ${data.currentHourCalls} / ${data.hourlyQuota}`;
-    document.getElementById('cati-today-stats').textContent =
-      `${hourText} · Hoy: ${data.todayCallsCount} / ${data.dailyQuota} · Cartera: ${data.assignedRemaining}`;
+    const hourLblEl = document.getElementById('cati-stat-hour-label');
+    const hourValEl = document.getElementById('cati-stat-hour-val');
+    const dayValEl = document.getElementById('cati-stat-day-val');
+    const leftValEl = document.getElementById('cati-stat-left-val');
+    if (hourLblEl && hourValEl) {
+      if (data.isLunch) {
+        hourLblEl.textContent = 'Almuerzo';
+        hourValEl.textContent = '13h–14h';
+      } else {
+        hourLblEl.textContent = data.currentHourSlotLabel || 'Esta hora';
+        hourValEl.textContent = `${data.currentHourCalls} / ${data.hourlyQuota}`;
+      }
+    }
+    if (dayValEl) dayValEl.textContent = `${data.todayCallsCount} / ${data.dailyQuota}`;
+    if (leftValEl) leftValEl.textContent = data.assignedRemaining;
+
     const dailyPct = data.dailyQuota > 0 ? Math.min(100, Math.round((data.todayCallsCount / data.dailyQuota) * 100)) : 0;
     const barEl = document.getElementById('cati-daily-bar');
     if (barEl) barEl.style.width = `${dailyPct}%`;

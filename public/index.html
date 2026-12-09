@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=8" />
+    <link rel="stylesheet" href="/styles.css?v=9" />
   </head>
   <body>
     <!-- LOGIN SPLIT-SCREEN EDITORIAL -->
@@ -260,9 +260,20 @@
                 <small id="shift-sub" hidden>Inicia tu jornada para comenzar</small>
               </div>
             </div>
-            <div class="shift-quota-box">
-              <div class="shift-today-stats" id="cati-today-stats">Hora: 0 / 5 · Hoy: 0 / 40</div>
-              <div class="progress-track quota-track"><span id="cati-daily-bar" style="width: 0%"></span></div>
+            <div class="shift-metrics">
+              <div class="shift-metric">
+                <span id="cati-stat-hour-label">Esta hora</span>
+                <strong class="mono" id="cati-stat-hour-val">0 / 5</strong>
+              </div>
+              <div class="shift-metric">
+                <span>Meta de hoy</span>
+                <strong class="mono" id="cati-stat-day-val">0 / 40</strong>
+                <div class="progress-track quota-track"><span id="cati-daily-bar" style="width: 0%"></span></div>
+              </div>
+              <div class="shift-metric">
+                <span>Por llamar</span>
+                <strong class="mono" id="cati-stat-left-val">0</strong>
+              </div>
             </div>
             <div class="shift-controls">
               <select id="cati-filter-prov" class="input-sm">
@@ -383,7 +394,7 @@
 
           <!-- 3 BANDEJAS OPERATIVAS -->
           <div class="cati-trays-grid">
-            <div class="card tray-card">
+            <div class="card tray-card tray-resched">
               <div class="card-header">
                 <h3>Reprogramados</h3>
                 <span class="muted" id="tray-resched-count">0</span>
@@ -391,7 +402,7 @@
               <div id="tray-rescheduled" class="tray-list"></div>
             </div>
 
-            <div class="card tray-card">
+            <div class="card tray-card tray-upcoming">
               <div class="card-header">
                 <h3>Próximos en cola</h3>
                 <span class="muted" id="tray-upcoming-count">0</span>
@@ -399,7 +410,7 @@
               <div id="tray-upcoming" class="tray-list"></div>
             </div>
 
-            <div class="card tray-card">
+            <div class="card tray-card tray-today">
               <div class="card-header">
                 <h3>Mis gestiones de hoy</h3>
                 <span class="muted" id="tray-today-count">0</span>
@@ -583,6 +594,6 @@
       </main>
     </div>
 
-    <script src="/app.js?v=7"></script>
+    <script src="/app.js?v=9"></script>
   </body>
 </html>

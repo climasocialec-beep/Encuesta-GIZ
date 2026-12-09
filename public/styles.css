@@ -19,18 +19,18 @@
   --cs-emerald: #0f8a65;
   --cs-emerald-soft: rgba(15, 138, 101, 0.12);
 
-  /* Superficies cálidas (cero blanco cegador, cero azul genérico) */
-  --bg-canvas: #eae4d8;
-  --bg-surface: #faf8f3;
-  --bg-subtle: #f0ebe0;
-  --bg-inset: #e5ded0;
+  /* Superficies cálidas (Piedra Lino de fondo, Marfil en datos, Arena en paneles de acción) */
+  --bg-canvas: #dfd7c7;
+  --bg-surface: #fbf9f4;
+  --bg-subtle: #efe8da;
+  --bg-inset: #e4dccb;
 
   --text-main: #1f1428;
   --text-soft: #574963;
-  --text-muted: #82758d;
+  --text-muted: #7c6f87;
 
-  --border: #dcd4c5;
-  --border-strong: #c8beac;
+  --border: #cfc6b5;
+  --border-strong: #bfb39f;
 
   --radius-sm: 9px;
   --radius-md: 14px;
@@ -1019,3 +1019,116 @@ input:focus, select:focus, textarea:focus {
 @media (max-width: 1120px) {
   .terr-inline-strip, .outcome-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   JERARQUÍA TONAL Y CLARIDAD OPERATIVA (v9)
+   ============================================================ */
+.campaign-hero {
+  background: linear-gradient(135deg, #23132e 0%, #331943 100%);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #faf8f3;
+}
+.campaign-hero h3, .campaign-hero .hero-goal-box strong { color: #faf8f3; }
+.campaign-hero .muted, .campaign-hero .segmented-legend { color: #d5cbe0; }
+.campaign-hero .segmented-bar { background: rgba(255, 255, 255, 0.14); }
+
+.kpi-card { background: #f7f3ea; }
+.kpi-card.kpi-uncalled { background: #e8f1f4; border-color: #c7dbe2; }
+.kpi-card.kpi-effective { background: #e3f2eb; border-color: #bfe0d1; }
+
+.quota-table thead th { background: #ede7f1; color: var(--cs-plum); }
+
+.shift-bar {
+  background: #23132e;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #faf8f3;
+  padding: 12px 16px;
+}
+.shift-bar #shift-label { color: #faf8f3; font-size: 13.5px; }
+.shift-bar select.input-sm {
+  background: #321d40;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #faf8f3;
+}
+.shift-bar #btn-shift-toggle.btn-outline {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #faf8f3;
+}
+.shift-bar #btn-shift-toggle.btn-outline:hover { background: rgba(255, 255, 255, 0.16); }
+.shift-bar #btn-next-contact {
+  background: var(--cs-gold-bright);
+  color: #1a0f22;
+  border-color: transparent;
+}
+.shift-bar #btn-next-contact:hover { background: #dc9400; }
+
+.shift-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.shift-metric {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  min-width: 108px;
+}
+.shift-metric span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #d0c5db;
+  line-height: 1.2;
+}
+.shift-metric strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #faf8f3;
+  margin-top: 2px;
+}
+.shift-metric .quota-track {
+  background: rgba(255, 255, 255, 0.16);
+  margin-top: 4px;
+  height: 4px;
+}
+
+.contact-hero { padding: 0; overflow: hidden; }
+.contact-hero-top {
+  background: #eaf2f5;
+  border-bottom: 1px solid #d1e2e8;
+  padding: 14px 18px;
+}
+.contact-hero > .alerts-stack,
+.contact-hero > .contact-action-strip,
+.contact-hero > .terr-inline-strip,
+.contact-hero > .script-box {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+.contact-hero > .script-box { margin-bottom: 16px; }
+
+.outcome-panel {
+  background: #efe8da;
+  border-color: #c9bea9;
+}
+.outcome-btn { background: #fbf9f4; }
+.outcome-btn[data-outcome="effective"].selected {
+  background: var(--cs-emerald);
+  border-color: var(--cs-emerald);
+  color: #ffffff;
+}
+.history-compact { background: #f3ede1; }
+
+.tray-card { padding: 0; overflow: hidden; }
+.tray-card .card-header { padding: 11px 15px; margin-bottom: 0; border-bottom: 1px solid var(--border); }
+.tray-card .tray-list { padding: 12px 15px; }
+.tray-resched .card-header { background: #f5e8cc; }
+.tray-resched .card-header h3 { color: #784800; }
+.tray-upcoming .card-header { background: #e2eef2; }
+.tray-upcoming .card-header h3 { color: #244c5a; }
+.tray-today .card-header { background: #dff1ea; }
+.tray-today .card-header h3 { color: #0c6248; }
