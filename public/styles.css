@@ -1403,7 +1403,7 @@ input:focus, select:focus, textarea:focus {
 /* Workspace de contacto en 3 columnas: Izquierda (Tabla) | Centro (Resultado) | Derecha (Guion) */
 .cati-grid-3 {
   display: grid;
-  grid-template-columns: minmax(320px, 1.25fr) minmax(270px, 0.95fr) minmax(280px, 1.05fr);
+  grid-template-columns: minmax(320px, 1.35fr) minmax(230px, 0.78fr) minmax(300px, 1.15fr);
   gap: 14px;
   align-items: start;
   margin-bottom: 16px;
@@ -1611,22 +1611,49 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ============================================================
-   V13: BOTONES DE RESULTADO COMPACTOS (COLOR FUERTE + TEXTO BLANCO)
+   V14: TARJETA RESULTADO COMPACTA (3 FILAS × 2 + 1 FILA ACCIONES)
    ============================================================ */
+.cati-col-outcome .outcome-panel {
+  padding: 13px 14px;
+}
+
+.cati-col-outcome .outcome-panel h3 {
+  font-size: 13.5px;
+  margin-bottom: 9px;
+}
+
 .cati-col-outcome .outcome-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .cati-col-outcome .outcome-btn {
-  width: auto;
-  padding: 6px 12px;
-  font-size: 12.5px;
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 12px;
   font-weight: 600;
   text-align: center;
   color: #ffffff;
   border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.cati-col-outcome textarea {
+  min-height: 54px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+}
+
+.cati-col-outcome .outcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.cati-col-outcome #btn-save-call {
+  flex: 1;
 }
 
 .outcome-btn[data-outcome="effective"] {
