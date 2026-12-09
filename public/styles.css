@@ -1460,3 +1460,13 @@ input:focus, select:focus, textarea:focus {
   .sidebar { position: relative; top: 0; height: auto; }
   .operator-grid, .grid-2col, .grid-2col-clean, .cati-grid-3, .cati-queues-grid { grid-template-columns: 1fr; }
 }
+
+.btn-danger {
+  background: #c23b49;
+  color: #ffffff;
+  border-color: #9f1239;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #a82d3a;
+  border-color: #881337;
+}

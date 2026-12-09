@@ -574,7 +574,7 @@ function renderCati() {
     lbl.textContent = `Jornada activa desde ${fmtDate(state.activeShift.started_at)}`;
     sub.textContent = `Operador: ${state.user.full_name} · Código Kobo #${state.user.kobo_code}`;
     btnShift.textContent = 'Cerrar jornada';
-    btnShift.className = 'btn btn-outline btn-sm';
+    btnShift.className = 'btn btn-danger btn-sm';
     btnNext.hidden = false;
   } else {
     dot.classList.remove('active');
