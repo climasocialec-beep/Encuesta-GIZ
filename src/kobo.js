@@ -57,27 +57,12 @@ function normKey(str) {
     .trim();
 }
 
-function buildPrefilledKoboUrl(baseUrl, contact, koboCode) {
+function buildPrefilledKoboUrl(baseUrl, _contact, koboCode) {
   const cleanBase = String(baseUrl || 'https://ee.kobotoolbox.org/x/DRaxxA3E').split('?')[0];
   const params = new URLSearchParams();
 
   if (koboCode && Number(koboCode) > 0) {
     params.set('d[codencu]', String(Number(koboCode)));
-  }
-
-  const pCode = PROVINCE_CODE_MAP[normKey(contact.provincia)];
-  if (pCode) {
-    params.set('d[group_he12h69/p4]', pCode);
-  }
-
-  const cCode = CANTON_CODE_MAP[normKey(contact.canton)];
-  if (cCode && pCode) {
-    params.set('d[group_he12h69/p5]', cCode);
-  }
-
-  const barrio = String(contact.barrio || '').trim();
-  if (barrio && !NON_RESIDENTIAL_BARRIOS.has(normKey(barrio))) {
-    params.set('d[group_he12h69/p6]', barrio);
   }
 
   const qs = params.toString();

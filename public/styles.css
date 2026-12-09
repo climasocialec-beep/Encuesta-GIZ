@@ -1609,3 +1609,83 @@ input:focus, select:focus, textarea:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   V12: COLORES SEMÁNTICOS BOTONES DE RESULTADO
+   ============================================================ */
+.outcome-btn[data-outcome="effective"] {
+  background: #e6f5ef;
+  border-color: #9ad8c1;
+  color: #0b664b;
+}
+.outcome-btn[data-outcome="effective"]:hover,
+.outcome-btn[data-outcome="effective"].selected {
+  background: #0f8a65;
+  border-color: #0b664b;
+  color: #ffffff;
+}
+
+.outcome-btn[data-outcome="rescheduled"] {
+  background: #fdf4e0;
+  border-color: #ebc878;
+  color: #8a5600;
+}
+.outcome-btn[data-outcome="rescheduled"]:hover,
+.outcome-btn[data-outcome="rescheduled"].selected {
+  background: #d98a00;
+  border-color: #b57300;
+  color: #ffffff;
+}
+
+.outcome-btn[data-outcome="no-answer"] {
+  background: #e8f1f5;
+  border-color: #a9c8d4;
+  color: #28505e;
+}
+.outcome-btn[data-outcome="no-answer"]:hover,
+.outcome-btn[data-outcome="no-answer"].selected {
+  background: #3b6d7f;
+  border-color: #2c5361;
+  color: #ffffff;
+}
+
+.outcome-btn[data-outcome="unreachable"] {
+  background: #f0ecf5;
+  border-color: #c5b8d4;
+  color: #4d3e5c;
+}
+.outcome-btn[data-outcome="unreachable"]:hover,
+.outcome-btn[data-outcome="unreachable"].selected {
+  background: #6b5b7b;
+  border-color: #534561;
+  color: #ffffff;
+}
+
+.outcome-btn[data-outcome="refused"] {
+  background: #fbe9eb;
+  border-color: #e6a8af;
+  color: #8f2530;
+}
+.outcome-btn[data-outcome="refused"]:hover,
+.outcome-btn[data-outcome="refused"].selected {
+  background: #c23b49;
+  border-color: #9e2d39;
+  color: #ffffff;
+}
+
+.outcome-btn[data-outcome="wrong"] {
+  background: #faeae3;
+  border-color: #e2b09c;
+  color: #7c2d12;
+}
+.outcome-btn[data-outcome="wrong"]:hover,
+.outcome-btn[data-outcome="wrong"].selected {
+  background: #9a3412;
+  border-color: #7c2d12;
+  color: #ffffff;
+}
+
+.outcome-btn.selected {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(31, 20, 40, 0.14);
+}

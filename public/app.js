@@ -636,8 +636,6 @@ function renderCati() {
   document.getElementById('btn-wa-invite').href = `https://wa.me/${waPhone}?text=${waInviteMsg}`;
   document.getElementById('btn-wa-noanswer').href = `https://wa.me/${waPhone}?text=${waNoAnsMsg}`;
 
-  document.getElementById('cati-edit-canton').value = c.canton || '';
-  document.getElementById('cati-edit-barrio').value = c.barrio || '';
   document.getElementById('cati-course').textContent = c.curso || 'No especificado';
 
   document.getElementById('cati-script-greeting').textContent = c.script.greeting;
@@ -648,7 +646,7 @@ function renderCati() {
   document.getElementById('btn-open-kobo').href = c.koboUrl;
   document.getElementById('cati-kobo-status').textContent = c.kobo_opened_at
     ? `Abierto el ${fmtDate(c.kobo_opened_at)} · Código #${state.user.kobo_code}`
-    : `Código #${state.user.kobo_code} · ${c.provincia || '—'} · ${c.canton || '—'}`;
+    : `Prellenado: Código #${state.user.kobo_code}`;
 
   state.selectedOutcome = '';
   document.querySelectorAll('.outcome-btn').forEach((b) => b.classList.remove('selected'));
@@ -1014,23 +1012,6 @@ document.getElementById('btn-copy-phone').addEventListener('click', () => {
   toast('Teléfono copiado');
 });
 
-document.getElementById('btn-save-terr').addEventListener('click', async () => {
-  if (!state.activeContact) return;
-  try {
-    const canton = document.getElementById('cati-edit-canton').value;
-    const barrio = document.getElementById('cati-edit-barrio').value;
-    const res = await api(`/api/contacts/${encodeURIComponent(state.activeContact.id)}`, {
-      method: 'PATCH',
-      body: { canton, barrio },
-    });
-    state.activeContact = res.contact;
-    renderCati();
-    toast('Territorio actualizado y Kobo re-generado');
-  } catch (err) {
-    toast(err.message, true);
-  }
-});
-
 document.getElementById('btn-open-kobo').addEventListener('click', () => {
   if (!state.activeContact) return;
   api(`/api/contacts/${encodeURIComponent(state.activeContact.id)}/kobo-opened`, { method: 'POST' }).catch(() => {});
@@ -1073,8 +1054,8 @@ document.getElementById('btn-save-call').addEventListener('click', async () => {
         outcome: state.selectedOutcome,
         rescheduledFor: document.getElementById('cati-resched-input').value,
         notes: document.getElementById('cati-notes').value,
-        cantonConfirmed: document.getElementById('cati-edit-canton').value,
-        barrioConfirmed: document.getElementById('cati-edit-barrio').value,
+        cantonConfirmed: state.activeContact.canton || '',
+        barrioConfirmed: state.activeContact.barrio || '',
         durationSec,
         koboOpened: Boolean(state.activeContact.kobo_opened_at),
       },
