@@ -113,3 +113,4 @@ async function copyTextToClipboard(text, successMsg) {
     ta.remove();
     toast(successMsg);
   }
+}

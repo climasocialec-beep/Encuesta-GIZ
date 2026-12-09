@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 const CLIENT_DIR = path.join(ROOT, 'client');
@@ -31,7 +32,9 @@ function loadTerser() {
 async function build() {
   const parts = MODULES.map((name) => {
     const filePath = path.join(CLIENT_DIR, name);
-    return `/* --- ${name} --- */\n${fs.readFileSync(filePath, 'utf8')}`;
+    const code = fs.readFileSync(filePath, 'utf8');
+    new vm.Script(code, { filename: name });
+    return `/* --- ${name} --- */\n${code}`;
   });
   const combined = `(function(){\n'use strict';\n${parts.join('\n')}\n})();\n`;
 

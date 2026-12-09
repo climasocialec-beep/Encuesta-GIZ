@@ -102,8 +102,6 @@ if (btnShieldReload) {
   btnShieldReload.addEventListener('click', () => location.reload());
 }
 
-}
-
 document.getElementById('btn-copy-phone').addEventListener('click', () => {
   if (!state.activeContact) return;
   copyTextToClipboard(state.activeContact.celular, 'Teléfono copiado');
