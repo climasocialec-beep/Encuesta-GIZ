@@ -40,7 +40,7 @@ async function loadQueueOverview() {
 
     const rEl = document.getElementById('tray-rescheduled');
     rEl.innerHTML = data.rescheduled.length === 0
-      ? '<span class="muted">Sin reprogramados pendientes.</span>'
+      ? '<div class="tray-empty">Sin reprogramados pendientes.</div>'
       : data.rescheduled
           .map(
             (r) => `
@@ -56,7 +56,7 @@ async function loadQueueOverview() {
 
     const uEl = document.getElementById('tray-upcoming');
     uEl.innerHTML = data.upcoming.length === 0
-      ? '<span class="muted">No quedan contactos vírgenes en este filtro.</span>'
+      ? '<div class="tray-empty">No quedan contactos disponibles en este filtro.</div>'
       : data.upcoming
           .map(
             (u) => `
@@ -72,7 +72,7 @@ async function loadQueueOverview() {
 
     const tEl = document.getElementById('tray-today');
     tEl.innerHTML = data.todayLogs.length === 0
-      ? '<span class="muted">Aún no registras llamadas hoy.</span>'
+      ? '<div class="tray-empty">Aún no registras llamadas hoy.</div>'
       : data.todayLogs
           .map(
             (l) => `
