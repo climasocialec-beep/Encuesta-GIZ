@@ -196,7 +196,7 @@ function switchView(view) {
 
   const titles = {
     dashboard: ['Resumen y Monitor', 'Control territorial, analítica y seguimiento en tiempo real'],
-    cati: ['Estación CATI', 'Cola inteligente, guion ProCohesión y encuesta Kobo pre-llenada'],
+    cati: ['Mi jornada', 'Cola inteligente, guion ProCohesión y encuesta Kobo pre-llenada'],
     contacts: ['Base de Contactos', 'Búsqueda y filtros sobre los 437 registros únicos'],
     history: ['Historial de Llamadas', 'Registro cronológico completo guardado en SQLite'],
     admin: ['Gestión y Kobo', 'Equipo, parámetros de campaña, importación y conciliación Kobo'],
