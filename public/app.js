@@ -644,9 +644,14 @@ function renderCati() {
   document.getElementById('cati-script-closing').textContent = c.script.closingNote;
 
   document.getElementById('btn-open-kobo').href = c.koboUrl;
-  document.getElementById('cati-kobo-status').textContent = c.kobo_opened_at
-    ? `Abierto el ${fmtDate(c.kobo_opened_at)} · Código #${state.user.kobo_code}`
-    : `Prellenado: Código #${state.user.kobo_code}`;
+  const koboStatusEl = document.getElementById('cati-kobo-status');
+  if (c.kobo_opened_at) {
+    koboStatusEl.textContent = `Abierto el ${fmtDate(c.kobo_opened_at)}`;
+    koboStatusEl.hidden = false;
+  } else {
+    koboStatusEl.textContent = '';
+    koboStatusEl.hidden = true;
+  }
 
   state.selectedOutcome = '';
   document.querySelectorAll('.outcome-btn').forEach((b) => b.classList.remove('selected'));
@@ -1016,7 +1021,9 @@ document.getElementById('btn-open-kobo').addEventListener('click', () => {
   if (!state.activeContact) return;
   api(`/api/contacts/${encodeURIComponent(state.activeContact.id)}/kobo-opened`, { method: 'POST' }).catch(() => {});
   state.activeContact.kobo_opened_at = new Date().toISOString();
-  document.getElementById('cati-kobo-status').textContent = `Kobo abierto ahora (${fmtDate(state.activeContact.kobo_opened_at)})`;
+  const st = document.getElementById('cati-kobo-status');
+  st.textContent = `Abierto el ${fmtDate(state.activeContact.kobo_opened_at)}`;
+  st.hidden = false;
 });
 
 document.querySelectorAll('#outcome-buttons .outcome-btn').forEach((btn) => {
