@@ -89,6 +89,7 @@ function buildQuotasReport(targetDateStr) {
   const logs = db.prepare("SELECT operator_username, outcome, created_at FROM call_logs WHERE outcome != 'reopened'").all();
   const counts = new Map();
   const dailyMap = new Map();
+  const opDayMap = new Map();
   let sixDayGestiones = 0;
   let sixDayEfectivas = 0;
 
@@ -103,6 +104,11 @@ function buildQuotasReport(targetDateStr) {
     if (l.outcome === 'effective') dRec.efectivas += 1;
 
     if (ec.dateStr === dateStr) {
+      if (!opDayMap.has(l.operator_username)) opDayMap.set(l.operator_username, { gestiones: 0, efectivas: 0 });
+      const opRec = opDayMap.get(l.operator_username);
+      opRec.gestiones += 1;
+      if (l.outcome === 'effective') opRec.efectivas += 1;
+
       const k = `${ec.hour}|${l.operator_username}`;
       if (!counts.has(k)) counts.set(k, { gestiones: 0, efectivas: 0 });
       const rec = counts.get(k);
@@ -177,6 +183,9 @@ function buildQuotasReport(targetDateStr) {
     };
   }
 
+  const op1Day = opDayMap.get('operador1') || { gestiones: 0, efectivas: 0 };
+  const op2Day = opDayMap.get('operador2') || { gestiones: 0, efectivas: 0 };
+
   return {
     date: dateStr,
     nowEc,
@@ -187,8 +196,8 @@ function buildQuotasReport(targetDateStr) {
     sixDayQuota: dailyQuota * 2 * campaignDays,
     slots,
     dailyTotals: {
-      op1: { gestiones: op1Total, efectivas: op1Eff },
-      op2: { gestiones: op2Total, efectivas: op2Eff },
+      op1: op1Day,
+      op2: op2Day,
       teamGestiones: dayRec.gestiones,
       teamEfectivas: dayRec.efectivas,
     },

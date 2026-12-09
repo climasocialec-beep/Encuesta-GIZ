@@ -67,6 +67,19 @@ function toast(msg, isErr = false) {
   setTimeout(() => el.remove(), 3500);
 }
 
+function getAvatarTone(username, role) {
+  if (role === 'supervisor' || username === 'supervisor') return 'avatar-sup';
+  if (username === 'operador1') return 'avatar-op1';
+  if (username === 'operador2') return 'avatar-op2';
+  const tones = ['avatar-op1', 'avatar-op2', 'avatar-op3', 'avatar-op4'];
+  let hash = 0;
+  const str = String(username || '');
+  for (let i = 0; i < str.length; i += 1) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return tones[hash % tones.length];
+}
+
 async function api(url, opts = {}) {
   const headers = { ...(opts.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
@@ -74,7 +87,12 @@ async function api(url, opts = {}) {
     headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(opts.body);
   }
-  const res = await fetch(url, { ...opts, headers, credentials: 'same-origin' });
+  const method = String(opts.method || 'GET').toUpperCase();
+  let res = await fetch(url, { ...opts, headers, credentials: 'same-origin' });
+  if (method === 'GET' && (res.status === 502 || res.status === 503)) {
+    await new Promise((r) => setTimeout(r, 500));
+    res = await fetch(url, { ...opts, headers, credentials: 'same-origin' });
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && url !== '/api/auth/login') {

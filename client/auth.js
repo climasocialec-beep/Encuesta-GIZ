@@ -7,7 +7,7 @@ async function loadPublicSummary() {
       .map(
         (op) => `
         <button type="button" class="op-entry-btn" data-op-user="${esc(op.username)}">
-          <div class="op-entry-avatar">${esc(op.initials)}</div>
+          <div class="op-entry-avatar ${getAvatarTone(op.username, 'operator')}">${esc(op.initials)}</div>
           <div class="op-entry-meta">
             <strong>${esc(op.full_name)}</strong>
             <span>Código Kobo #${op.kobo_code} · ${op.onShift ? 'Turno activo' : 'Listo para iniciar'}</span>
@@ -66,7 +66,9 @@ function enterApp() {
   document.getElementById('login-screen').hidden = true;
   document.getElementById('app-shell').hidden = false;
 
-  document.getElementById('user-avatar').textContent = state.user.initials;
+  const avatarEl = document.getElementById('user-avatar');
+  avatarEl.textContent = state.user.initials;
+  avatarEl.className = `avatar ${getAvatarTone(state.user.username, state.user.role)}`;
   document.getElementById('user-name').textContent = state.user.full_name;
   document.getElementById('user-role').textContent =
     state.user.role === 'supervisor' ? 'Supervisor' : `Operador · Kobo #${state.user.kobo_code}`;

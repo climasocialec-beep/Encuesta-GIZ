@@ -91,7 +91,7 @@ async function loadDashboard() {
           <div class="op-card ${cls}">
             <div class="op-head">
               <div class="op-identity">
-                <div class="op-avatar-sm">${esc(op.initials)}</div>
+                <div class="op-avatar-sm ${getAvatarTone(op.username, 'operator')}">${esc(op.initials)}</div>
                 <div>
                   <strong>${esc(op.full_name)}</strong>
                   <div class="muted">${esc(op.territoryLabel)} · ${op.assignedTotal} contactos (Kobo #${op.kobo_code})</div>
