@@ -284,7 +284,7 @@ async function exportReportWorkbook(db) {
 
   // 2. Control Horario (Cuotas 5/h, 40/día, 80/equipo)
   const wsHor = wb.addWorksheet('Control Horario');
-  wsHor.addRow(['Fecha', 'Horario', 'Operador 1 (Meta 5/h)', 'Operador 2 (Meta 5/h)', 'Total Equipo (Meta 10/h)', 'Efectivas Equipo']);
+  wsHor.addRow(['Fecha', 'Horario', 'Darwin Olivo (Meta 5/h)', 'Tatiana Pasquel (Meta 5/h)', 'Total Equipo (Meta 10/h)', 'Efectivas Equipo']);
   const allLogs = db.prepare("SELECT operator_username, outcome, created_at FROM call_logs WHERE outcome != 'reopened' ORDER BY id ASC").all();
   const byDateHour = new Map();
   const datesSet = new Set();

@@ -142,8 +142,8 @@ function seedInitialData() {
     `);
     withTransaction(() => {
       insUser.run('supervisor', hashPassword(process.env.SUPERVISOR_PASS || 'cs2026'), 'Alejandro · Supervisor', 'AS', 'supervisor', 99);
-      insUser.run('operador1', hashPassword(process.env.OP1_PASS || 'op12026'), 'Operador 1', 'O1', 'operator', 1);
-      insUser.run('operador2', hashPassword(process.env.OP2_PASS || 'op22026'), 'Operador 2', 'O2', 'operator', 2);
+      insUser.run('operador1', hashPassword(process.env.OP1_PASS || 'op12026'), 'Darwin Olivo', 'DO', 'operator', 1);
+      insUser.run('operador2', hashPassword(process.env.OP2_PASS || 'op22026'), 'Tatiana Pasquel', 'TP', 'operator', 2);
     });
   }
 

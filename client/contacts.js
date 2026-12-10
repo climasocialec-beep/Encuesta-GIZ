@@ -38,10 +38,10 @@ async function loadContacts() {
           : '—';
         const assignedCell = isSup
           ? `<select class="input-xs" data-reassign-id="${esc(c.id)}">
-               <option value="operador1" ${c.assigned_to === 'operador1' ? 'selected' : ''}>Op. 1</option>
-               <option value="operador2" ${c.assigned_to === 'operador2' ? 'selected' : ''}>Op. 2</option>
+               <option value="operador1" ${c.assigned_to === 'operador1' ? 'selected' : ''}>Darwin Olivo</option>
+               <option value="operador2" ${c.assigned_to === 'operador2' ? 'selected' : ''}>Tatiana Pasquel</option>
              </select>`
-          : (c.assigned_to === 'operador1' ? 'Op. 1' : c.assigned_to === 'operador2' ? 'Op. 2' : '—');
+          : (c.assigned_to === 'operador1' ? 'Darwin Olivo' : c.assigned_to === 'operador2' ? 'Tatiana Pasquel' : '—');
         return `
           <tr>
             <td class="mono"><strong>${esc(c.id)}</strong></td>
