@@ -21,7 +21,11 @@ async function loadQueueOverview() {
     const leftValEl = document.getElementById('cati-stat-left-val');
     if (leftValEl) leftValEl.textContent = data.assignedRemaining;
 
+    const retries = Array.isArray(data.retries) ? data.retries : [];
+    const maxAtt = data.maxAttempts || 3;
     document.getElementById('tray-resched-count').textContent = data.rescheduled.length;
+    const retCountEl = document.getElementById('tray-retries-count');
+    if (retCountEl) retCountEl.textContent = retries.length;
     document.getElementById('tray-upcoming-count').textContent = data.upcoming.length;
     document.getElementById('tray-today-count').textContent = data.todayLogs.length;
 
@@ -57,20 +61,43 @@ async function loadQueueOverview() {
           )
           .join('');
 
+    const retEl = document.getElementById('tray-retries');
+    if (retEl) {
+      retEl.innerHTML = retries.length === 0
+        ? '<div class="tray-empty">Sin contactos pendientes de reintento.</div>'
+        : retries
+            .map(
+              (r) => `
+              <div class="tray-item">
+                <div>
+                  <strong>${esc(r.id)} · ${esc(r.participante)}</strong>
+                  <div class="muted">${esc(r.canton || r.provincia)} · Intento ${r.attempts}/${maxAtt} · ${fmtDate(r.last_attempt_at)}</div>
+                </div>
+                <button class="btn btn-outline btn-xs" data-tray-take="${esc(r.id)}">Reintentar</button>
+              </div>`
+            )
+            .join('');
+    }
+
     const tEl = document.getElementById('tray-today');
     tEl.innerHTML = data.todayLogs.length === 0
       ? '<div class="tray-empty">Aún no registras llamadas hoy.</div>'
       : data.todayLogs
-          .map(
-            (l) => `
+          .map((l) => {
+            const st = l.current_status || l.outcome;
+            const isOpen = !['effective', 'refused', 'wrong', 'discarded'].includes(st);
+            return `
             <div class="tray-item">
               <div>
                 <strong>${esc(l.contact_id)} · ${esc(l.participante)}</strong>
                 <div class="muted">${fmtDate(l.created_at)}</div>
               </div>
-              <span class="status-label st-${esc(l.outcome)}">${esc(OUTCOME_LABELS[l.outcome] || l.outcome)}</span>
-            </div>`
-          )
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="status-label st-${esc(st)}">${esc(OUTCOME_LABELS[st] || st)}</span>
+                ${isOpen ? `<button class="btn btn-outline btn-xs" data-tray-take="${esc(l.contact_id)}">Reintentar</button>` : ''}
+              </div>
+            </div>`;
+          })
           .join('');
 
     document.querySelectorAll('button[data-tray-take]').forEach((b) => {

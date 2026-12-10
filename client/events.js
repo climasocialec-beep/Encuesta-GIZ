@@ -58,11 +58,13 @@ document.querySelectorAll('[data-dash-panel]').forEach((btn) => {
 
 document.querySelectorAll('[data-cati-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const isResched = btn.dataset.catiTab === 'rescheduled';
+    const tab = btn.dataset.catiTab;
     document.querySelectorAll('[data-cati-tab]').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('tray-rescheduled').hidden = !isResched;
-    document.getElementById('tray-today').hidden = isResched;
+    document.getElementById('tray-rescheduled').hidden = tab !== 'rescheduled';
+    const retEl = document.getElementById('tray-retries');
+    if (retEl) retEl.hidden = tab !== 'retries';
+    document.getElementById('tray-today').hidden = tab !== 'today';
   });
 });
 

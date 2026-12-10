@@ -407,10 +407,12 @@
               <div class="card-header">
                 <div class="tab-switch">
                   <button type="button" class="tab-btn active" data-cati-tab="rescheduled">Reprogramados (<span id="tray-resched-count">0</span>)</button>
+                  <button type="button" class="tab-btn" data-cati-tab="retries">No contesta (<span id="tray-retries-count">0</span>)</button>
                   <button type="button" class="tab-btn" data-cati-tab="today">Hoy (<span id="tray-today-count">0</span>)</button>
                 </div>
               </div>
               <div id="tray-rescheduled" class="tray-list"></div>
+              <div id="tray-retries" class="tray-list" hidden></div>
               <div id="tray-today" class="tray-list" hidden></div>
             </div>
           </div>
@@ -590,6 +592,6 @@
       </main>
     </div>
 
-    <script src="/app.bundle.min.js?v=29"></script>
+    <script src="/app.bundle.min.js?v=31"></script>
   </body>
 </html>

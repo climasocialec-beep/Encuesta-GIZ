@@ -751,15 +751,43 @@ app.get('/api/queue/overview', requireAuth, (req, res) => {
     LIMIT 6
   `).all(...params);
 
+  const maxAttempts = Number(getSetting('max_attempts', '3'));
+  const retryClauses = ["status IN ('no-answer', 'unreachable')", 'attempts < ?', '(locked_by IS NULL OR locked_by = ?)'];
+  const retryParams = [maxAttempts, req.user.username];
+  if (isOp) {
+    retryClauses.push('assigned_to = ?');
+    retryParams.push(req.user.username);
+  }
+  if (provincia) {
+    retryClauses.push('provincia = ?');
+    retryParams.push(provincia);
+  }
+  if (canton) {
+    retryClauses.push('canton = ?');
+    retryParams.push(canton);
+  }
+  const retries = db.prepare(`
+    SELECT id, participante, provincia, canton, barrio, celular, status, attempts, last_attempt_at, notes
+    FROM contacts
+    WHERE ${retryClauses.join(' AND ')}
+    ORDER BY attempts ASC, last_attempt_at ASC, id ASC
+    LIMIT 40
+  `).all(...retryParams);
+
   const nowEc = getEcDateTime();
   const todayPrefix = nowEc.dateStr;
   const todayLogs = db.prepare(`
-    SELECT l.id, l.contact_id, c.participante, c.canton, l.outcome, l.notes, l.created_at
+    SELECT l.id, l.contact_id, c.participante, c.canton, c.status AS current_status, c.attempts, l.outcome, l.notes, l.created_at
     FROM call_logs l
     JOIN contacts c ON c.id = l.contact_id
-    WHERE l.operator_username = ? AND substr(l.created_at, 1, 10) = ?
+    WHERE l.id IN (
+      SELECT MAX(id)
+      FROM call_logs
+      WHERE operator_username = ? AND substr(created_at, 1, 10) = ?
+      GROUP BY contact_id
+    )
     ORDER BY l.id DESC
-    LIMIT 10
+    LIMIT 40
   `).all(req.user.username, todayPrefix);
 
   const quotas = buildQuotasReport(todayPrefix);
@@ -788,6 +816,8 @@ app.get('/api/queue/overview', requireAuth, (req, res) => {
 
   res.json({
     rescheduled,
+    retries,
+    maxAttempts,
     upcoming,
     todayLogs,
     todayCallsCount: todayDayCalls,
