@@ -295,7 +295,11 @@ app.get('/api/auth/public-summary', (_req, res) => {
     FROM users u
     WHERE u.role = 'operator' AND u.active = 1
     ORDER BY u.kobo_code ASC
-  `).all().map((o) => ({ ...o, onShift: Boolean(o.onShift) }));
+  `).all().map((o) => ({
+    ...o,
+    onShift: Boolean(o.onShift),
+    territoryLabel: TERRITORY_LABELS[o.username] || '',
+  }));
 
   res.json({
     total: counts.total || 0,

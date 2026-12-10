@@ -18,20 +18,7 @@ async function loadQueueOverview() {
       if (data.assignedProvinces.includes(curProv)) provSel.value = curProv;
     }
 
-    const hourLblEl = document.getElementById('cati-stat-hour-label');
-    const hourValEl = document.getElementById('cati-stat-hour-val');
-    const dayValEl = document.getElementById('cati-stat-day-val');
     const leftValEl = document.getElementById('cati-stat-left-val');
-    if (hourLblEl && hourValEl) {
-      if (data.isLunch) {
-        hourLblEl.textContent = 'Almuerzo';
-        hourValEl.textContent = '13h–14h';
-      } else {
-        hourLblEl.textContent = data.currentHourSlotLabel || 'Esta hora';
-        hourValEl.textContent = `${data.currentHourCalls} / ${data.hourlyQuota}`;
-      }
-    }
-    if (dayValEl) dayValEl.textContent = `${data.todayCallsCount} / ${data.dailyQuota}`;
     if (leftValEl) leftValEl.textContent = data.assignedRemaining;
 
     document.getElementById('tray-resched-count').textContent = data.rescheduled.length;

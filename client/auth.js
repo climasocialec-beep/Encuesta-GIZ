@@ -10,7 +10,7 @@ async function loadPublicSummary() {
           <div class="op-entry-avatar ${getAvatarTone(op.username, 'operator')}">${esc(op.initials)}</div>
           <div class="op-entry-meta">
             <strong>${esc(op.full_name)}</strong>
-            <span>Código Kobo #${op.kobo_code} · ${op.onShift ? 'Turno activo' : 'Listo para iniciar'}</span>
+            <span>${op.territoryLabel ? `${esc(op.territoryLabel)} · ` : ''}Kobo #${op.kobo_code} · ${op.onShift ? 'Turno activo' : 'Listo para iniciar'}</span>
           </div>
           <span class="op-entry-arrow">Ingresar ›</span>
         </button>

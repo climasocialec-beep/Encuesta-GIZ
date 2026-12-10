@@ -81,8 +81,6 @@ async function loadDashboard() {
           ? 'Fuera de jornada'
           : op.healthStatus === 'lunch'
           ? 'Almuerzo (13h00–14h00)'
-          : op.healthStatus === 'after_hours'
-          ? 'Fuera de horario (08h00–17h00)'
           : op.idleMinutes === 0
           ? 'Activo ahora'
           : `Hace ${op.idleMinutes} min`;
