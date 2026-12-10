@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=27" />
+    <link rel="stylesheet" href="/styles.css?v=32" />
   </head>
   <body oncontextmenu="return false;" ondragstart="return false;">
     <div class="cs-top-ribbon" aria-hidden="true"></div>
@@ -274,6 +274,7 @@
                 <option value="">Todos los cantones</option>
               </select>
               <button id="btn-shift-toggle" class="btn btn-amber btn-sm">Iniciar jornada</button>
+              <button id="btn-next-retry" type="button" class="btn btn-teal btn-sm" hidden>Reintentar no contesta (<span id="btn-retry-count">0</span>)</button>
               <button id="btn-next-contact" class="btn btn-amber btn-sm" hidden>Siguiente contacto</button>
             </div>
           </div>
@@ -381,7 +382,10 @@
                   <input id="cati-resched-input" type="datetime-local" class="input-sm w-full" />
                 </div>
 
+                <div id="cati-prev-notes" class="prev-notes-box" hidden></div>
+
                 <div class="field" style="margin-top:10px;">
+                  <label id="cati-notes-label" for="cati-notes" class="notes-attempt-label">Comentario del intento #1</label>
                   <textarea id="cati-notes" rows="2" placeholder="Observaciones breves de la llamada..."></textarea>
                 </div>
 
@@ -592,6 +596,6 @@
       </main>
     </div>
 
-    <script src="/app.bundle.min.js?v=31"></script>
+    <script src="/app.bundle.min.js?v=32"></script>
   </body>
 </html>

@@ -9,6 +9,9 @@ const state = {
   timerInterval: null,
   contactLoadedAt: null,
   dashRefreshInterval: null,
+  retryCount: 0,
+  queueMode: 'normal',
+  catiTabTouched: false,
   contactsFilters: { q: '', provincia: '', canton: '', status: '', estado_kobo: '', shared: false },
 };
 

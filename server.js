@@ -624,7 +624,7 @@ app.post('/api/shifts/:id/force-close', requireAuth, requireSupervisor, (req, re
 // COLA INTELIGENTE Y BLOQUEO ANTI-COLISIÓN
 // ============================================================
 app.post('/api/queue/next', requireAuth, (req, res) => {
-  const { provincia, canton } = req.body || {};
+  const { provincia, canton, onlyRetries } = req.body || {};
   const cooldownHours = Number(getSetting('cooldown_hours', '3'));
   const maxAttempts = Number(getSetting('max_attempts', '3'));
 
@@ -636,12 +636,15 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
     // Limpiar locks vencidos
     db.prepare('UPDATE contacts SET locked_by = NULL, locked_until = NULL WHERE locked_until IS NOT NULL AND locked_until < ?').run(nowIso);
 
-    // Si el usuario ya tiene un contacto bloqueado vigente, devolverlo
+    // Si el usuario ya tiene un contacto bloqueado vigente, devolverlo (o liberarlo si pidió solo reintentos y no es reintento)
     const currentLocked = db.prepare(`
       SELECT * FROM contacts WHERE locked_by = ? AND locked_until >= ? LIMIT 1
     `).get(req.user.username, nowIso);
     if (currentLocked) {
-      return currentLocked;
+      if (!onlyRetries || ['no-answer', 'unreachable'].includes(currentLocked.status)) {
+        return currentLocked;
+      }
+      db.prepare('UPDATE contacts SET locked_by = NULL, locked_until = NULL WHERE locked_by = ?').run(req.user.username);
     }
 
     const filterClauses = ["locked_by IS NULL", "status NOT IN ('effective', 'refused', 'wrong', 'discarded')", 'attempts < ?'];
@@ -660,39 +663,51 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
     }
     const whereBase = filterClauses.join(' AND ');
 
-    // 1. Sin llamar (priorizando los válidos en Kobo)
-    let candidate = db.prepare(`
-      SELECT * FROM contacts
-      WHERE ${whereBase}
-        AND status = 'pending' AND attempts = 0
-      ORDER BY
-        CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END,
-        id ASC
-      LIMIT 1
-    `).get(...params);
+    let candidate = null;
 
-    // 2. Reintentos tras enfriamiento
-    if (!candidate) {
+    if (onlyRetries) {
       candidate = db.prepare(`
         SELECT * FROM contacts
         WHERE ${whereBase}
-          AND status IN ('no-answer', 'unreachable', 'pending')
-          AND (last_attempt_at IS NULL OR last_attempt_at <= ?)
+          AND status IN ('no-answer', 'unreachable')
         ORDER BY attempts ASC, last_attempt_at ASC, id ASC
         LIMIT 1
-      `).get(...params, cooldownCutoff);
-    }
-
-    // 3. Reprogramados (última opción automática; también visibles en su pestaña)
-    if (!candidate) {
+      `).get(...params);
+    } else {
+      // 1. Sin llamar (priorizando los válidos en Kobo)
       candidate = db.prepare(`
         SELECT * FROM contacts
         WHERE ${whereBase}
-          AND status = 'rescheduled'
-          AND (rescheduled_for IS NULL OR rescheduled_for = '' OR rescheduled_for <= ?)
-        ORDER BY rescheduled_for ASC, id ASC
+          AND status = 'pending' AND attempts = 0
+        ORDER BY
+          CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END,
+          id ASC
         LIMIT 1
-      `).get(...params, nowIso);
+      `).get(...params);
+
+      // 2. Reintentos tras enfriamiento
+      if (!candidate) {
+        candidate = db.prepare(`
+          SELECT * FROM contacts
+          WHERE ${whereBase}
+            AND status IN ('no-answer', 'unreachable', 'pending')
+            AND (last_attempt_at IS NULL OR last_attempt_at <= ?)
+          ORDER BY attempts ASC, last_attempt_at ASC, id ASC
+          LIMIT 1
+        `).get(...params, cooldownCutoff);
+      }
+
+      // 3. Reprogramados (última opción automática; también visibles en su pestaña)
+      if (!candidate) {
+        candidate = db.prepare(`
+          SELECT * FROM contacts
+          WHERE ${whereBase}
+            AND status = 'rescheduled'
+            AND (rescheduled_for IS NULL OR rescheduled_for = '' OR rescheduled_for <= ?)
+          ORDER BY rescheduled_for ASC, id ASC
+          LIMIT 1
+        `).get(...params, nowIso);
+      }
     }
 
     if (!candidate) return null;

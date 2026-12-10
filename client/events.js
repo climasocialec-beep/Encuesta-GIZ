@@ -58,13 +58,8 @@ document.querySelectorAll('[data-dash-panel]').forEach((btn) => {
 
 document.querySelectorAll('[data-cati-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const tab = btn.dataset.catiTab;
-    document.querySelectorAll('[data-cati-tab]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tray-rescheduled').hidden = tab !== 'rescheduled';
-    const retEl = document.getElementById('tray-retries');
-    if (retEl) retEl.hidden = tab !== 'retries';
-    document.getElementById('tray-today').hidden = tab !== 'today';
+    state.catiTabTouched = true;
+    setCatiTrayTab(btn.dataset.catiTab);
   });
 });
 
@@ -96,7 +91,8 @@ document.getElementById('btn-shift-toggle').addEventListener('click', async () =
   }
 });
 
-document.getElementById('btn-next-contact').addEventListener('click', takeNextContact);
+document.getElementById('btn-next-contact').addEventListener('click', () => takeNextContact({ onlyRetries: false }));
+document.getElementById('btn-next-retry').addEventListener('click', () => takeNextContact({ onlyRetries: true }));
 
 
 const btnShieldReload = document.getElementById('btn-shield-reload');
@@ -171,7 +167,7 @@ document.getElementById('btn-save-call').addEventListener('click', async () => {
     });
     toast('Gestión guardada');
     state.activeContact = null;
-    await takeNextContact();
+    await takeNextContact({ onlyRetries: state.queueMode === 'retries', fallbackNormal: true });
   } catch (err) {
     toast(err.message, true);
   }

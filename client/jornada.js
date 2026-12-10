@@ -1,3 +1,20 @@
+function syncRetryButton() {
+  const btnRetry = document.getElementById('btn-next-retry');
+  const countEl = document.getElementById('btn-retry-count');
+  if (countEl) countEl.textContent = state.retryCount || 0;
+  if (btnRetry) btnRetry.hidden = !(state.activeShift && (state.retryCount || 0) > 0);
+}
+
+function setCatiTrayTab(tab) {
+  document.querySelectorAll('[data-cati-tab]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.catiTab === tab);
+  });
+  document.getElementById('tray-rescheduled').hidden = tab !== 'rescheduled';
+  const retEl = document.getElementById('tray-retries');
+  if (retEl) retEl.hidden = tab !== 'retries';
+  document.getElementById('tray-today').hidden = tab !== 'today';
+}
+
 // ============================================================
 // CATI STATION + 3 BANDEJAS OPERATIVAS
 // ============================================================
@@ -23,6 +40,13 @@ async function loadQueueOverview() {
 
     const retries = Array.isArray(data.retries) ? data.retries : [];
     const maxAtt = data.maxAttempts || 3;
+    state.retryCount = retries.length;
+    syncRetryButton();
+
+    if (!state.catiTabTouched && data.rescheduled.length === 0 && retries.length > 0) {
+      setCatiTrayTab('retries');
+    }
+
     document.getElementById('tray-resched-count').textContent = data.rescheduled.length;
     const retCountEl = document.getElementById('tray-retries-count');
     if (retCountEl) retCountEl.textContent = retries.length;
@@ -73,7 +97,7 @@ async function loadQueueOverview() {
                   <strong>${esc(r.id)} · ${esc(r.participante)}</strong>
                   <div class="muted">${esc(r.canton || r.provincia)} · Intento ${r.attempts}/${maxAtt} · ${fmtDate(r.last_attempt_at)}</div>
                 </div>
-                <button class="btn btn-outline btn-xs" data-tray-take="${esc(r.id)}">Reintentar</button>
+                <button class="btn btn-outline btn-xs" data-tray-take="${esc(r.id)}" data-tray-mode="retries">Reintentar</button>
               </div>`
             )
             .join('');
@@ -101,7 +125,7 @@ async function loadQueueOverview() {
           .join('');
 
     document.querySelectorAll('button[data-tray-take]').forEach((b) => {
-      b.addEventListener('click', () => takeSpecificContact(b.dataset.trayTake));
+      b.addEventListener('click', () => takeSpecificContact(b.dataset.trayTake, b.dataset.trayMode || 'normal'));
     });
   } catch {}
 }
@@ -128,6 +152,7 @@ function renderCati() {
     btnShift.className = 'btn btn-amber btn-sm';
     btnNext.hidden = true;
   }
+  syncRetryButton();
 
   const emptyEl = document.getElementById('cati-empty');
   const workEl = document.getElementById('cati-workspace');
@@ -194,7 +219,37 @@ function renderCati() {
   document.querySelectorAll('.outcome-btn').forEach((b) => b.classList.remove('selected'));
   document.getElementById('reschedule-box').hidden = true;
   document.getElementById('cati-resched-input').value = '';
-  document.getElementById('cati-notes').value = c.notes || '';
+
+  const nextAttempt = (c.attempts || 0) + 1;
+  const notesEl = document.getElementById('cati-notes');
+  const notesLabelEl = document.getElementById('cati-notes-label');
+  const prevNotesEl = document.getElementById('cati-prev-notes');
+
+  notesEl.value = '';
+  notesEl.placeholder = `Escribe el comentario del intento #${nextAttempt}...`;
+  if (notesLabelEl) notesLabelEl.textContent = `Comentario del intento #${nextAttempt}`;
+
+  if (prevNotesEl) {
+    if (Array.isArray(c.history) && c.history.length > 0) {
+      const ordered = [...c.history].reverse();
+      prevNotesEl.innerHTML =
+        '<div class="prev-notes-title">Comentarios anteriores</div>' +
+        ordered
+          .map(
+            (h) => `
+            <div class="prev-note-item">
+              <div class="prev-note-head">Intento #${h.attempt_number} · ${esc(OUTCOME_LABELS[h.outcome] || h.outcome)}</div>
+              <div>${h.notes ? esc(h.notes) : '<span class="muted">Sin comentario</span>'}</div>
+            </div>`
+          )
+          .join('');
+      prevNotesEl.hidden = false;
+    } else {
+      prevNotesEl.hidden = true;
+      prevNotesEl.innerHTML = '';
+    }
+  }
+
   document.getElementById('btn-save-call').disabled = true;
 
   const histEl = document.getElementById('cati-contact-history');
@@ -224,17 +279,24 @@ function renderCati() {
   }, 1000);
 }
 
-async function takeNextContact() {
+async function takeNextContact(opts = {}) {
   try {
     if (!state.activeShift) {
       const sh = await api('/api/shifts/start', { method: 'POST' });
       state.activeShift = sh.shift;
     }
+    const onlyRetries = Boolean(opts.onlyRetries);
+    state.queueMode = onlyRetries ? 'retries' : 'normal';
     const provincia = document.getElementById('cati-filter-prov').value;
     const canton = document.getElementById('cati-filter-canton').value;
-    const res = await api('/api/queue/next', { method: 'POST', body: { provincia, canton } });
+    const res = await api('/api/queue/next', { method: 'POST', body: { provincia, canton, onlyRetries } });
     if (!res.contact) {
-      toast(res.message || 'No hay contactos disponibles', true);
+      if (onlyRetries && opts.fallbackNormal) {
+        toast('No quedan contactos en No contesta; pasando a cola normal');
+        return takeNextContact({ onlyRetries: false });
+      }
+      toast(onlyRetries ? 'No hay contactos pendientes en No contesta' : (res.message || 'No hay contactos disponibles'), true);
+      renderCati();
       loadQueueOverview();
       return;
     }
@@ -246,12 +308,13 @@ async function takeNextContact() {
   }
 }
 
-async function takeSpecificContact(id) {
+async function takeSpecificContact(id, mode = 'normal') {
   try {
     if (!state.activeShift) {
       const sh = await api('/api/shifts/start', { method: 'POST' });
       state.activeShift = sh.shift;
     }
+    state.queueMode = mode;
     const res = await api(`/api/contacts/${encodeURIComponent(id)}/lock`, { method: 'POST' });
     state.activeContact = res.contact;
     switchView('cati');
