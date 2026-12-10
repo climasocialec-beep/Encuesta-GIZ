@@ -660,30 +660,18 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
     }
     const whereBase = filterClauses.join(' AND ');
 
-    // 1. Reprogramados vencidos (o para ya)
+    // 1. Sin llamar (priorizando los válidos en Kobo)
     let candidate = db.prepare(`
       SELECT * FROM contacts
       WHERE ${whereBase}
-        AND status = 'rescheduled'
-        AND (rescheduled_for IS NULL OR rescheduled_for = '' OR rescheduled_for <= ?)
-      ORDER BY rescheduled_for ASC, id ASC
+        AND status = 'pending' AND attempts = 0
+      ORDER BY
+        CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END,
+        id ASC
       LIMIT 1
-    `).get(...params, nowIso);
+    `).get(...params);
 
-    // 2. Sin llamar (priorizando los válidos en Kobo)
-    if (!candidate) {
-      candidate = db.prepare(`
-        SELECT * FROM contacts
-        WHERE ${whereBase}
-          AND status = 'pending' AND attempts = 0
-        ORDER BY
-          CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END,
-          id ASC
-        LIMIT 1
-      `).get(...params);
-    }
-
-    // 3. Reintentos tras enfriamiento
+    // 2. Reintentos tras enfriamiento
     if (!candidate) {
       candidate = db.prepare(`
         SELECT * FROM contacts
@@ -693,6 +681,18 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
         ORDER BY attempts ASC, last_attempt_at ASC, id ASC
         LIMIT 1
       `).get(...params, cooldownCutoff);
+    }
+
+    // 3. Reprogramados (última opción automática; también visibles en su pestaña)
+    if (!candidate) {
+      candidate = db.prepare(`
+        SELECT * FROM contacts
+        WHERE ${whereBase}
+          AND status = 'rescheduled'
+          AND (rescheduled_for IS NULL OR rescheduled_for = '' OR rescheduled_for <= ?)
+        ORDER BY rescheduled_for ASC, id ASC
+        LIMIT 1
+      `).get(...params, nowIso);
     }
 
     if (!candidate) return null;
@@ -1048,7 +1048,10 @@ app.get('/api/history', requireAuth, (req, res) => {
   const { operator, outcome, q, limit = '150' } = req.query;
   const clauses = [];
   const params = [];
-  if (operator) {
+  if (req.user.role === 'operator') {
+    clauses.push('l.operator_username = ?');
+    params.push(req.user.username);
+  } else if (operator) {
     clauses.push('l.operator_username = ?');
     params.push(operator);
   }
