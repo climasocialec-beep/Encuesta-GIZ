@@ -623,6 +623,8 @@ app.post('/api/shifts/:id/force-close', requireAuth, requireSupervisor, (req, re
 // ============================================================
 // COLA INTELIGENTE Y BLOQUEO ANTI-COLISIÓN
 // ============================================================
+const SIERRA_PRIORITY_SQL = "CASE WHEN provincia IN ('Carchi', 'Imbabura') THEN 0 ELSE 1 END";
+
 app.post('/api/queue/next', requireAuth, (req, res) => {
   const { provincia, canton, onlyRetries } = req.body || {};
   const cooldownHours = Number(getSetting('cooldown_hours', '3'));
@@ -670,14 +672,15 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
         SELECT * FROM contacts
         WHERE ${whereBase}
           AND status IN ('no-answer', 'unreachable')
-        ORDER BY attempts ASC, last_attempt_at ASC, id ASC
+        ORDER BY ${SIERRA_PRIORITY_SQL}, attempts ASC, last_attempt_at ASC, id ASC
         LIMIT 1
       `).get(...params);
     } else {
-      // 1. Sin llamar (priorizando los válidos en Kobo)
+      // 1. Sierra (Carchi e Imbabura) sin llamar
       candidate = db.prepare(`
         SELECT * FROM contacts
         WHERE ${whereBase}
+          AND provincia IN ('Carchi', 'Imbabura')
           AND status = 'pending' AND attempts = 0
         ORDER BY
           CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END,
@@ -685,7 +688,33 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
         LIMIT 1
       `).get(...params);
 
-      // 2. Reintentos tras enfriamiento
+      // 2. Sierra en reintento tras enfriamiento
+      if (!candidate) {
+        candidate = db.prepare(`
+          SELECT * FROM contacts
+          WHERE ${whereBase}
+            AND provincia IN ('Carchi', 'Imbabura')
+            AND status IN ('no-answer', 'unreachable', 'pending')
+            AND (last_attempt_at IS NULL OR last_attempt_at <= ?)
+          ORDER BY attempts ASC, last_attempt_at ASC, id ASC
+          LIMIT 1
+        `).get(...params, cooldownCutoff);
+      }
+
+      // 3. Costa sin llamar (priorizando los válidos en Kobo)
+      if (!candidate) {
+        candidate = db.prepare(`
+          SELECT * FROM contacts
+          WHERE ${whereBase}
+            AND status = 'pending' AND attempts = 0
+          ORDER BY
+            CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END,
+            id ASC
+          LIMIT 1
+        `).get(...params);
+      }
+
+      // 4. Costa en reintento tras enfriamiento
       if (!candidate) {
         candidate = db.prepare(`
           SELECT * FROM contacts
@@ -697,14 +726,14 @@ app.post('/api/queue/next', requireAuth, (req, res) => {
         `).get(...params, cooldownCutoff);
       }
 
-      // 3. Reprogramados (última opción automática; también visibles en su pestaña)
+      // 5. Reprogramados (Sierra primero, luego fecha)
       if (!candidate) {
         candidate = db.prepare(`
           SELECT * FROM contacts
           WHERE ${whereBase}
             AND status = 'rescheduled'
             AND (rescheduled_for IS NULL OR rescheduled_for = '' OR rescheduled_for <= ?)
-          ORDER BY rescheduled_for ASC, id ASC
+          ORDER BY ${SIERRA_PRIORITY_SQL}, rescheduled_for ASC, id ASC
           LIMIT 1
         `).get(...params, nowIso);
       }
@@ -754,7 +783,7 @@ app.get('/api/queue/overview', requireAuth, (req, res) => {
     SELECT id, participante, provincia, canton, barrio, celular, rescheduled_for, notes
     FROM contacts
     WHERE status = 'rescheduled' AND (locked_by IS NULL OR locked_by = ?) ${reschedExtra}
-    ORDER BY rescheduled_for ASC, id ASC
+    ORDER BY ${SIERRA_PRIORITY_SQL}, rescheduled_for ASC, id ASC
     LIMIT 8
   `).all(...reschedParams);
 
@@ -762,7 +791,7 @@ app.get('/api/queue/overview', requireAuth, (req, res) => {
     SELECT id, participante, provincia, canton, barrio, celular, tel_compartido, estado_kobo
     FROM contacts
     WHERE ${clauses.join(' AND ')}
-    ORDER BY CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END, id ASC
+    ORDER BY ${SIERRA_PRIORITY_SQL}, CASE WHEN estado_kobo = 'Válido en Kobo' THEN 0 ELSE 1 END, id ASC
     LIMIT 6
   `).all(...params);
 
@@ -785,7 +814,7 @@ app.get('/api/queue/overview', requireAuth, (req, res) => {
     SELECT id, participante, provincia, canton, barrio, celular, status, attempts, last_attempt_at, notes
     FROM contacts
     WHERE ${retryClauses.join(' AND ')}
-    ORDER BY attempts ASC, last_attempt_at ASC, id ASC
+    ORDER BY ${SIERRA_PRIORITY_SQL}, attempts ASC, last_attempt_at ASC, id ASC
     LIMIT 40
   `).all(...retryParams);
 
